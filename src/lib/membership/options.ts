@@ -7,7 +7,7 @@
 export type Option = {
     value: string;
     label: string;
-    /** A short explanation shown with the choice (the "i" bubble of the statuses). */
+    /** A short explanation shown under the choice (member statuses). */
     hint?: string;
 };
 

@@ -42,3 +42,9 @@ next-env.d.ts
 
 # IDE settings (personal, not shared)
 .idea/
+
+# Cloudflare (OpenNext build output, Wrangler state, local secrets)
+.open-next
+.wrangler
+.dev.vars*
+cloudflare-env.d.ts

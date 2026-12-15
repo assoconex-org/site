@@ -95,7 +95,7 @@ export default function MembershipForm() {
                 <fieldset className="group">
                     <legend className="group-title">Ton statut de membre *</legend>
                     <StatusChoices onChange={(event) => setStatus(event.target.value)} />
-                    <small className="hint">Tu pourras changer de statut plus tard. Un doute&nbsp;? Touche le « i ».</small>
+                    <small className="hint">Tu pourras changer de statut plus tard.</small>
                 </fieldset>
 
                 {status === "active_member" && (
@@ -258,34 +258,21 @@ function ChoiceList({ name, type, options, isRequired = false, onChange }: Choic
     );
 }
 
-/**
- * The two member statuses, as large cards with an "i" button that shows a one-line explanation.
- * The button sits next to the label, not inside it: a button inside a label is invalid HTML,
- * and tapping it would also tick the status.
- */
+/** The two member statuses, as large cards that each show a one-line explanation. */
 function StatusChoices({ onChange }: { onChange: (event: ChangeEvent<HTMLInputElement>) => void }) {
-    const [openHint, setOpenHint] = useState<string | null>(null);
-
     return (
         <div className="status-choices">
             {MEMBER_STATUSES.map((option) => {
                 const id = `requested_status-${option.value}`;
-                const hintId = `${id}-hint`;
-                const isHintOpen = openHint === option.value;
                 return (
-                    <div key={option.value} className={isHintOpen ? "status-option bubble-open" : "status-option"}>
+                    <span key={option.value}>
                         <input type="radio" id={id} name="requested_status" value={option.value} required
-                            aria-describedby={hintId} onChange={onChange} />
+                            onChange={onChange} />
                         <label htmlFor={id}>
                             <strong>{option.label}</strong>
-                            <span id={hintId} className="bubble">{option.hint}</span>
+                            <span className="status-hint">{option.hint}</span>
                         </label>
-                        <button type="button" className="info" aria-label={`C'est quoi, ${option.label.toLowerCase()} ?`}
-                            aria-expanded={isHintOpen} aria-controls={hintId}
-                            onClick={() => setOpenHint(isHintOpen ? null : option.value)}>
-                            i
-                        </button>
-                    </div>
+                    </span>
                 );
             })}
         </div>
