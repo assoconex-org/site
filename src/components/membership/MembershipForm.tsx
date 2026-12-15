@@ -159,7 +159,7 @@ export default function MembershipForm() {
                     <button className="btn btn-dark" type="submit" disabled>
                         Envoyer ma demande <span className="arrow" aria-hidden="true">→</span>
                     </button>
-                    <small className="t-note">Les adhésions ouvrent le 6 janvier.</small>
+                    <small className="t-note">Les adhésions ne sont pas encore ouvertes.</small>
                 </div>
             </form>
         </div>
