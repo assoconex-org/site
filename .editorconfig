@@ -1,0 +1,18 @@
+# Shared editor settings (WebStorm, VS Code and most editors read this file).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# npm and YAML tools write these files with 2 spaces: keep their convention.
+[{package.json,package-lock.json,*.yml,*.yaml}]
+indent_size = 2
+
+# Markdown: trailing spaces can mean a line break.
+[*.md]
+trim_trailing_whitespace = false

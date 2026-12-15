@@ -31,3 +31,17 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** : identité réglée pour ce dépôt seulement (Emmanuel Berté, adresse noreply GitHub), et premier commit corrigé avant tout envoi.
 - **Écarté** : garder l'adresse perso, qui serait visible par tous dans l'historique d'un dépôt de l'asso.
 - **Inconvénient accepté** : à refaire si le dépôt est recloné ailleurs (le réglage ne vaut que pour ce dossier).
+
+## 2026-12-15 — Indentation à 4 espaces, fixée par `.editorconfig`
+
+- **Contexte** : `create-next-app` génère du code indenté à 2 espaces ; WebStorm indentait à 4.
+- **Choix** (Manu) : 4 espaces pour le code (TypeScript, CSS, JS, JSON), écrits dans `.editorconfig`, que WebStorm, VS Code et la plupart des éditeurs lisent seuls. Fichiers existants convertis.
+- **Exceptions** : `package.json`, `package-lock.json` et les fichiers YAML restent à 2 espaces (npm et les outils YAML les écrivent ainsi).
+- **Inconvénient accepté** : les exemples des docs de Next et des bibliothèques sont à 2 espaces ; on les réindente en les copiant (`⌥⌘L` dans WebStorm).
+
+## 2026-12-15 — Tailles en `rem`, pas en `px`
+
+- **Contexte** : la maquette écrivait les tailles de texte, l'échelle d'espacement et la hauteur des boutons en pixels. Les pixels ignorent le réglage « taille du texte » du navigateur, que changent les personnes qui voient mal.
+- **Choix** (Manu) : `rem` (1rem = la taille de texte du visiteur, 16 px par défaut) pour le texte, les espacements et la hauteur des contrôles ; `em` pour l'espacement des lettres ; `vw` seulement dans les `clamp()` ; `px` seulement pour ce qui ne doit pas grossir (filets, contours, flou, petits décalages d'animation, largeur maximale de 1 680 px, points de rupture). Règles écrites en tête de `globals.css`.
+- **Écarté** : `%` et `em` pour les tailles de texte (ils se multiplient d'un parent à l'autre).
+- **Inconvénient accepté** : aucun à l'écran avec les réglages par défaut (valeurs identiques à 16 px) ; les points de rupture restent en `px`.
