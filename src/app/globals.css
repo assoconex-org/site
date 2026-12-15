@@ -63,6 +63,7 @@ a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 ul, ol { list-style: none; }
 button { font: inherit; color: inherit; }
+fieldset { border: none; }
 
 /* ---------- The 7 type roles ---------- */
 .t-display, .t-title, .t-subtitle { font-family: var(--f-title); font-weight: 800; text-transform: uppercase; text-wrap: balance; }
@@ -215,12 +216,16 @@ button { font: inherit; color: inherit; }
 .choices label:active, .status-choices label:active { transform: scale(.97); }
 .status-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .status-choices label { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2); border: 1.5px solid #4a4a4a; cursor: pointer; transition: background .2s ease-out, color .2s ease-out, transform 120ms ease-out; }
-.status-choices label strong { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-.status-choices .info { position: relative; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1.5px solid currentColor; background: none; font-size: var(--t-label); font-weight: 600; font-style: italic; cursor: pointer; }
+/* Each status: radio + label card, with the "i" button placed over the card's top right corner (outside the label) */
+.status-option { position: relative; display: grid; }
+.status-option > label { padding-right: calc(var(--s2) + 1.75rem + var(--s1)); }
+.status-choices label strong { display: flex; align-items: center; min-height: 1.75rem; gap: var(--s2); font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.status-choices .info { position: absolute; top: var(--s2); right: var(--s2); width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1.5px solid currentColor; background: none; font-size: var(--t-label); font-weight: 600; font-style: italic; cursor: pointer; }
 .status-choices .info::after { content: ''; position: absolute; inset: -0.5rem; }
 .status-choices .bubble { display: none; font-size: var(--t-note); line-height: 1.45; }
-.status-choices label.bubble-open .bubble { display: block; }
-@media (hover: hover) { .status-choices label:hover .bubble { display: block; } }
+.status-choices input:checked ~ .info { color: var(--white); }
+.status-option.bubble-open .bubble { display: block; }
+@media (hover: hover) { .status-option:hover .bubble { display: block; } }
 .minor { margin-top: var(--s4); padding: var(--s3); background: rgba(0, 0, 0, .06); border: 1px solid var(--rule-on-light); }
 .minor .field-grid { margin-top: var(--s2); }
 .conditional[hidden] { display: none; }

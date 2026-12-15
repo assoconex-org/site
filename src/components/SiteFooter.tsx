@@ -1,7 +1,6 @@
 import Link from "next/link";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { ROUTES } from "@/lib/routes";
-
-const CONTACT_EMAIL = "conex.event@gmail.com";
 
 const SOCIAL_LINKS = [
     { label: "Instagram · @conex.events", href: "https://www.instagram.com/conex.events/" },
