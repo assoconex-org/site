@@ -118,7 +118,8 @@ export default function MembershipForm() {
 
                 <div className="field-grid group">
                     <TextAreaField name="about" label="Parle-nous un peu de toi" isRequired
-                        placeholder="Ce que tu fais, ce que tu sais faire, ce que tu aimerais apprendre ou monter avec nous… Par exemple&nbsp;: je fais du beatmaking depuis 3 ans, je filme les concerts de mes potes, et j'aimerais apprendre à organiser des événements." />
+                        placeholder="Ce que tu fais, ce que tu sais faire, ce que tu aimerais apprendre ou monter avec nous…"
+                        hint="Par exemple&nbsp;: je fais du beatmaking depuis 3 ans, je filme les concerts de mes potes, et j'aimerais apprendre à organiser des événements." />
                     <TextAreaField name="motivation" label="Pourquoi tu veux rejoindre Conex&nbsp;?"
                         placeholder="Ce qui t'amène, ce que tu attends de nous…" />
                 </div>
@@ -210,15 +211,20 @@ type TextAreaFieldProps = {
     name: string;
     label: string;
     placeholder?: string;
+    /** Shown under the field, always visible (a placeholder disappears as soon as you type). */
+    hint?: string;
     isRequired?: boolean;
 };
 
 /** A labelled multi-line field, always on the full width. */
-function TextAreaField({ name, label, placeholder, isRequired = false }: TextAreaFieldProps) {
+function TextAreaField({ name, label, placeholder, hint, isRequired = false }: TextAreaFieldProps) {
+    const hintId = hint ? `${name}-hint` : undefined;
     return (
         <div className="field full">
             <label htmlFor={name}>{label}{isRequired && " *"}</label>
-            <textarea id={name} name={name} placeholder={placeholder} required={isRequired} />
+            <textarea id={name} name={name} placeholder={placeholder} required={isRequired}
+                aria-describedby={hintId} />
+            {hint && <small id={hintId} className="hint">{hint}</small>}
         </div>
     );
 }

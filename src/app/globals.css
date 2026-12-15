@@ -201,7 +201,8 @@ fieldset { border: none; }
 .field.full { grid-column: 1 / -1; }
 .field label, .group-title { font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 .field input, .field textarea { font-family: var(--f-body); font-size: 1.125rem; color: var(--ink); min-height: 3rem; padding: var(--s1) 0; background: transparent; border: none; border-bottom: 1.5px solid #555; border-radius: 0; transition: border-color .2s ease-out; }
-.field textarea { min-height: 6.5rem; resize: vertical; line-height: 1.5; }
+/* Grows with its text where supported; small end padding so Safari never clips the last letters */
+.field textarea { min-height: 6.5rem; field-sizing: content; padding-inline-end: var(--s1); resize: vertical; line-height: 1.5; }
 .field input:focus, .field textarea:focus { outline: none; border-bottom-color: var(--ink); box-shadow: 0 1.5px 0 var(--ink); }
 .field input::placeholder, .field textarea::placeholder { color: #4f4f4f; }
 .hint { display: block; margin-top: var(--s1); font-size: var(--t-note); line-height: 1.5; color: var(--ink-muted); }
