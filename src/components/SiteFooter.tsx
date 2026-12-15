@@ -41,7 +41,7 @@ export default function SiteFooter() {
 
                 <div className="footer-col">
                     <h2 className="t-label">L&apos;association</h2>
-                    <Link href={ROUTES.about}>Qui sommes-nous ?</Link>
+                    <Link href={ROUTES.about}>Qui sommes-nous&nbsp;?</Link>
                     <Link href={ROUTES.membership}>Adhérer</Link>
                 </div>
 

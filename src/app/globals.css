@@ -144,6 +144,8 @@ button { font: inherit; color: inherit; }
 .with-panel .panel { position: absolute; top: 0; left: calc(var(--margin) + 7 * var(--step)); width: calc(100% - var(--margin) - 7 * var(--step)); height: 100%; object-fit: cover; object-position: center 25%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%); mask-image: linear-gradient(90deg, transparent 0, #000 40%); }
 @media (min-width: 1000px) {
     .with-panel .grid > * { grid-column: 1 / span 6; }
+    /* "CONNECTS" fills 6 columns almost exactly: one more column of room, the photo fades in from there */
+    .hero .grid > .t-display { grid-column: 1 / span 7; }
 }
 .hero .panel { filter: grayscale(1) contrast(1.1) brightness(.75); }
 .join .panel { filter: brightness(.75) saturate(.9); }
@@ -155,7 +157,8 @@ button { font: inherit; color: inherit; }
 /* ---------- Home ---------- */
 .hero { min-height: calc(100svh - 6.875rem); display: flex; align-items: flex-end; padding-top: var(--s6); }
 .hero .grid { width: 100%; }
-.hero .t-display .line { display: block; overflow: hidden; }
+/* Only clip vertically (for the rising lines): a word slightly wider than its column must never lose a letter */
+.hero .t-display .line { display: block; overflow-y: clip; }
 .hero .t-display .line > span { display: block; animation: rise .9s cubic-bezier(.22, 1, .36, 1) both; }
 .hero .t-display .line:nth-child(2) > span { animation-delay: .08s; }
 .hero .t-display .line:nth-child(3) > span { animation-delay: .16s; }
@@ -239,8 +242,9 @@ button { font: inherit; color: inherit; }
 .footer { padding-block: var(--s6) var(--s4); border-top: 1px solid rgba(255, 255, 255, .08); font-size: var(--t-note); color: var(--text-muted); }
 .footer .grid { row-gap: var(--s5); }
 .footer .grid > * + * { margin-top: 0; }
-.footer-brand { grid-column: 1 / span 6; }
-.footer-col { grid-column: span 2; display: flex; flex-direction: column; gap: var(--s1); }
+/* Brand on 3 columns, links on 3 each: on 2 columns the social handles were cut in two */
+.footer-brand { grid-column: 1 / span 3; }
+.footer-col { grid-column: span 3; display: flex; flex-direction: column; gap: var(--s1); }
 .footer-col .t-label { color: var(--white); margin-bottom: var(--s1); }
 .footer-col a { display: inline-block; padding: 0.25rem 0; transition: color .2s ease-out; }
 .wordmark { font-family: var(--f-body); font-weight: 400; font-size: 1.875rem; letter-spacing: -.02em; line-height: 1; color: var(--white); }
@@ -251,10 +255,6 @@ button { font: inherit; color: inherit; }
 /* ---------- Motion ---------- */
 @keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-/* Reveal on scroll in pure CSS: content is visible by default, the effect is added only where the browser supports it */
-@supports (animation-timeline: view()) {
-    .reveal { animation: appear linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
-}
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     html { scroll-behavior: auto; }

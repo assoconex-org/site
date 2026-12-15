@@ -20,6 +20,6 @@ export type NavItem = {
  */
 export const NAV_ITEMS: readonly NavItem[] = [
     { label: "Accueil", href: ROUTES.home },
-    { label: "Qui sommes-nous ?", href: ROUTES.about },
+    { label: "Qui sommes-nous\u00a0?", href: ROUTES.about },
     { label: "Adhérer", href: ROUTES.membership },
 ];

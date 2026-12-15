@@ -45,3 +45,10 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** (Manu) : `rem` (1rem = la taille de texte du visiteur, 16 px par défaut) pour le texte, les espacements et la hauteur des contrôles ; `em` pour l'espacement des lettres ; `vw` seulement dans les `clamp()` ; `px` seulement pour ce qui ne doit pas grossir (filets, contours, flou, petits décalages d'animation, largeur maximale de 1 680 px, points de rupture). Règles écrites en tête de `globals.css`.
 - **Écarté** : `%` et `em` pour les tailles de texte (ils se multiplient d'un parent à l'autre).
 - **Inconvénient accepté** : aucun à l'écran avec les réglages par défaut (valeurs identiques à 16 px) ; les points de rupture restent en `px`.
+
+## 2026-12-15 — Pas d'apparition au défilement en v0
+
+- **Contexte** : la maquette faisait apparaître les blocs en fondu au défilement, en CSS pur (`animation-timeline: view()`). Dans Safari, l'effet reste bloqué à moitié (titre gris) quand on revient sur une page par un lien.
+- **Choix** (Manu) : on retire l'effet pour l'instant ; les blocs sont visibles d'emblée. Les animations au défilement seront reprises en v2 (BACKLOG : animations avancées).
+- **Écarté** : un petit script (IntersectionObserver) qui aurait marché partout, jugé inutile avant le chantier animations de la v2.
+- **Inconvénient accepté** : un peu moins de mouvement que la maquette. La montée du titre « Art connects people » reste.

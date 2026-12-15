@@ -49,7 +49,7 @@ export default function NavLinks() {
         <div className="nav-links">
             <Link href={ROUTES.about} className={isAboutOpen ? "nav-link active" : "nav-link"}
                 aria-current={isAboutOpen ? "page" : undefined}>
-                Qui sommes-nous ?
+                Qui sommes-nous&nbsp;?
             </Link>
             <Link href={ROUTES.membership} className="btn btn-small"
                 aria-current={isMembershipOpen ? "page" : undefined}>
