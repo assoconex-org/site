@@ -101,3 +101,17 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** (Manu) : dépôt **public**, `main` protégée. En parallèle, demande du plan Team gratuit de GitHub for Nonprofits (Conex semble remplir les critères, GitHub vérifie à la main, jusqu'à une semaine).
 - **Écarté** : un dépôt privé sans protection (rien n'empêche de pousser sur `main`) ; payer GitHub Team.
 - **Inconvénient accepté** : tout le monde peut lire le code. Aucun secret n'y entre jamais (règle du plan v1 : `.dev.vars` en local, secrets Cloudflare en ligne) ; historique vérifié le 16/12 : une seule identité, l'adresse noreply GitHub, aucun secret. Si le plan Team est accordé, le dépôt peut repasser en privé.
+
+## 2026-12-16 — CI : le build plutôt que `tsc --noEmit`
+
+- **Contexte** : le plan v1 prévoyait `tsc --noEmit` dans la CI. Sur un clone neuf, il échoue : les types de routes de Next (`LayoutProps`) ne sont générés qu'au lancement de Next, et ne sont pas dans le dépôt.
+- **Choix** : la CI lance `npm run build`. Next y génère les types, vérifie TypeScript, puis affiche chaque page (toutes construites d'avance) : une page qui plante est repérée.
+- **Écarté** : `next typegen` puis `tsc --noEmit` (marche, mais vérifie moins).
+- **Inconvénient accepté** : une CI un peu plus longue (38 s au total le 16/12), gratuite pour un dépôt public.
+
+## 2026-12-16 — `main` protégée, sans relecture obligatoire
+
+- **Contexte** : le dépôt est public et Jacques va y être invité. Manu doit pouvoir mettre le site à jour à tout moment ; Jacques est bénévole et a son travail à côté.
+- **Choix** (Manu) : règle « Protect main » : pull request et CI verte obligatoires, pas de suppression de `main` ni de push forcé, sans exception (propriétaires compris). **Aucune relecture obligatoire, définitivement** : celui qui code fusionne seul dès que la CI est verte ; Jacques relit quand il peut, après coup si besoin.
+- **Écarté** : une relecture obligatoire par une autre personne, qui bloquerait une mise à jour urgente faute de relecteur disponible.
+- **Inconvénient accepté** : une erreur peut passer si la CI ne la voit pas ; les tests (v1 : base, route, Playwright) sont là pour réduire ce risque.
