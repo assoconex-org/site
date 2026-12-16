@@ -9,12 +9,21 @@ Les décisions de fond (pourquoi Next.js, Supabase, Cloudflare, quelles données
 ## Comment suivre le dev
 
 - **Le code est dans ce dossier** (`site/app/`), avec son propre historique git. Chaque étape est un « commit » : une photo du code avec un message qui dit ce qui a changé. Pour voir l'historique : `git log --oneline` dans ce dossier.
+- **En ligne sur GitHub** depuis le 16/12 : https://github.com/assoconex-org/site (dépôt public de l'organisation de l'asso).
+- **Toute modification passe par une pull request** (depuis le 16/12, `main` est protégée : un `git push` direct sur `main` est refusé, propriétaires compris) :
+  1. `git switch main && git pull` : partir de la dernière version ;
+  2. `git switch -c fix/texte-accueil` : une branche par sujet, nommée comme les commits (`feat/`, `fix/`, `docs/`, `chore/`) ;
+  3. modifier, vérifier en local, commiter ;
+  4. `git push -u origin fix/texte-accueil`, puis `gh pr create` (ou le bouton « Compare & pull request » sur GitHub) ;
+  5. la CI tourne (moins d'une minute) ; au vert, on fusionne (`gh pr merge --merge --delete-branch`, ou le bouton « Merge » sur GitHub), puis `git switch main && git pull`.
+- **Pas de relecture obligatoire** : celui qui code fusionne seul dès que la CI est verte. Jacques relit quand il a le temps, sans bloquer une mise à jour (`DECISIONS.md`).
+- **La CI** (`.github/workflows/ci.yml`) : à chaque pull request et à chaque arrivée sur `main`, GitHub installe le projet sur une machine neuve et lance le lint, le build et les tests. Une croix rouge = la pull request ne peut pas être fusionnée ; le détail de l'erreur est dans l'onglet « Checks ».
 - **Lancer le site sur ton ordi** : `npm run dev`, puis ouvrir http://localhost:3000. Il se recharge tout seul à chaque modification.
 - **Vérifier que tout compile** : `npm run build`.
-- **Vérifier la qualité du code** : `npm run lint` (ESLint) et `npx tsc --noEmit` (les types, sans rien produire).
-- **Lancer les tests** : `npm test`. Vitest reste ouvert et relance les tests à chaque modification ; `npm test -- --run` les lance une fois et s'arrête (c'est ce que fera la CI).
+- **Vérifier la qualité du code** : `npm run lint` (ESLint). Les types sont vérifiés par `npm run build` (ou `npx tsc --noEmit` après un `npm run dev`, qui génère les types de Next).
+- **Lancer les tests** : `npm test`. Vitest reste ouvert et relance les tests à chaque modification ; `npm test -- --run` les lance une fois et s'arrête (c'est ce que fait la CI).
 - **Voir le site comme en ligne** : `npm run preview`. Il construit le site pour Cloudflare (OpenNext) puis le fait tourner en local dans le même moteur que Cloudflare (workerd), sur http://localhost:8787. Plus lent que `npm run dev`, mais c'est le test fidèle avant une mise en ligne.
-- **Mettre en ligne** : `npm run deploy`. Même construction, puis envoi sur Cloudflare (Worker `conex-site`). Il faut être connecté au compte Cloudflare de l'asso (`npx wrangler login`, une fois). Le site change en quelques secondes ; Cloudflare garde les versions précédentes, on peut revenir en arrière depuis son tableau de bord.
+- **Mettre en ligne** : depuis `main` à jour (`git switch main && git pull`), `npm run deploy`. Même construction, puis envoi sur Cloudflare (Worker `conex-site`). Il faut être connecté au compte Cloudflare de l'asso (`npx wrangler login`, une fois). Le site change en quelques secondes ; Cloudflare garde les versions précédentes, on peut revenir en arrière depuis son tableau de bord.
 - **En ligne depuis le 15/12** : https://conex-site.assoconex.workers.dev (adresse d'aperçu). Le domaine assoconex.fr est acheté mais pas encore branché (lot 0 de la v1).
 - **Calendrier (revu le 15/12)** : une **v0 le 19/12** (étape 2 + une mise en ligne sur une adresse d'aperçu Cloudflare, formulaire inactif), puis la **v1 le 06/01/2027** (étapes 3 à 7).
 
@@ -41,7 +50,7 @@ Réponses données :
 | Question | Réponse | Pourquoi |
 |---|---|---|
 | TypeScript | Oui | Les types repèrent les erreurs avant l'exécution. |
-| Linter | ESLint | Prévu dans le cadrage et dans la future CI. |
+| Linter | ESLint | Prévu dans le cadrage, lancé par la CI. |
 | React Compiler | Non | Optimisation automatique, inutile pour 3 pages. |
 | Tailwind CSS | Non | On reprend la feuille de style de la maquette (choix de Manu après comparaison : Tailwind a du sens sur un gros projet, pas ici, et il pourra s'ajouter plus tard sans rien casser). |
 | Dossier `src/` | Oui | Sépare le code des fichiers de config. |
@@ -61,7 +70,7 @@ Versions installées : Next.js 16.5.0, React 19.3.1, Node 24.21. Les trois `npm 
 | `node_modules/` | Les bibliothèques téléchargées | Énorme, ignoré par git, recréé avec `npm install`. |
 | `tsconfig.json` | Les réglages de TypeScript | `strict: true` (le mode le plus exigeant) et l'alias `@/*` → `src/*`. |
 | `next.config.ts` | Les réglages de Next.js | Vide pour l'instant. On y branchera OpenNext (Cloudflare) à l'étape 7. |
-| `eslint.config.mjs` | Les règles de qualité du code | Lancé par `npm run lint`, plus tard par la CI. |
+| `eslint.config.mjs` | Les règles de qualité du code | Lancé par `npm run lint` et par la CI. |
 | `next-env.d.ts` | Fichier technique de Next.js pour TypeScript | Généré à chaque lancement, **ignoré par git** (il est dans `.gitignore`), on n'y touche pas. |
 | `.gitignore` | Ce que git ne doit jamais enregistrer | `node_modules`, `.next` (les builds) et surtout **`.env*`, où iront les clés secrètes**. |
 | `AGENTS.md` | Consignes de Next.js pour les assistants IA (« cette version a changé, lis la doc locale dans `node_modules/next/dist/docs/` ») | Next le réécrit lui-même à chaque `npm run dev`. On le commite tel quel. |
@@ -152,5 +161,8 @@ La maquette (HTML et CSS validés par le bureau) reprise en composants Next.js, 
 - **Schéma (Zod)** : la description de ce qu'une donnée a le droit de contenir. Une demande qui ne respecte pas le schéma est refusée.
 - **Migration** : un fichier SQL qui crée ou modifie la structure de la base. On ne touche jamais la base à la main : tout passe par des migrations, rangées dans le code.
 - **TDD** (test d'abord) : on écrit le test qui décrit le comportement voulu, on vérifie qu'il échoue, puis on écrit le code qui le fait passer.
-- **CI** : des vérifications automatiques lancées par GitHub à chaque modification (compilation, tests). Si une seule échoue, rien ne part en ligne.
+- **CI** : des vérifications automatiques lancées par GitHub à chaque modification (lint, build, tests). Si une seule échoue, la pull request ne peut pas être fusionnée.
+- **Lint** : une relecture automatique du code qui repère les erreurs et mauvaises pratiques connues (variable inutilisée, hook mal placé, image sans texte alternatif). Ici ESLint, avec les règles de Next.js.
+- **Build** : la construction du site comme pour une mise en ligne. Next compile, vérifie les types et affiche chaque page à l'avance : une page qui plante fait échouer le build.
+- **Pull request** : une demande pour faire entrer une branche dans `main`. Elle montre les changements, lance la CI, et garde une trace de ce qui a été fait et pourquoi.
 - **Commit** : une étape enregistrée dans l'historique git, avec un message (`feat:` nouvelle fonctionnalité, `fix:` correction, `chore:` entretien, `test:` tests).
