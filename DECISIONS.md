@@ -94,3 +94,10 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** (Manu) : « Adhérer » reste visible, et un bouton ☰ ouvre la liste de toutes les pages (il devient ✕ quand le menu est ouvert). Le menu se ferme par Échap ou au changement de page.
 - **Écarté** : la barre de la maquette sur téléphone (les liens se serraient, et ne tiendront plus avec 5 pages).
 - **Inconvénient accepté** : un peu de JavaScript dans le navigateur (`NavLinks.tsx` est un composant client).
+
+## 2026-12-16 — Dépôt GitHub public
+
+- **Contexte** : le plan v1 prévoyait un dépôt privé avec `main` protégée (pull request et CI obligatoires). Une organisation GitHub gratuite ne peut pas protéger les branches d'un dépôt privé (doc GitHub, vérifiée le 16/12) : il faut GitHub Team.
+- **Choix** (Manu) : dépôt **public**, `main` protégée. En parallèle, demande du plan Team gratuit de GitHub for Nonprofits (Conex semble remplir les critères, GitHub vérifie à la main, jusqu'à une semaine).
+- **Écarté** : un dépôt privé sans protection (rien n'empêche de pousser sur `main`) ; payer GitHub Team.
+- **Inconvénient accepté** : tout le monde peut lire le code. Aucun secret n'y entre jamais (règle du plan v1 : `.dev.vars` en local, secrets Cloudflare en ligne) ; historique vérifié le 16/12 : une seule identité, l'adresse noreply GitHub, aucun secret. Si le plan Team est accordé, le dépôt peut repasser en privé.

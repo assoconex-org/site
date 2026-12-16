@@ -25,4 +25,4 @@ npm run deploy  # mettre en ligne (compte Cloudflare de l'asso)
 
 ## Dépôt
 
-Dépôt git propre à ce dossier (le dossier Conex, lui, n'est pas versionné). Les commits utilisent l'adresse noreply GitHub. Pas encore de dépôt en ligne : il ira dans une organisation GitHub de l'asso à l'étape 7.
+Dépôt git propre à ce dossier (le dossier Conex, lui, n'est pas versionné). Les commits utilisent l'adresse noreply GitHub. En ligne depuis le 16/12/2026 : https://github.com/assoconex-org/site (dépôt public de l'organisation GitHub de l'asso ; pourquoi public : `DECISIONS.md`). Aucun secret n'y entre jamais.
