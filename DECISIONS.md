@@ -115,3 +115,10 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** (Manu) : règle « Protect main » : pull request et CI verte obligatoires, pas de suppression de `main` ni de push forcé, sans exception (propriétaires compris). **Aucune relecture obligatoire, définitivement** : celui qui code fusionne seul dès que la CI est verte ; Jacques relit quand il peut, après coup si besoin.
 - **Écarté** : une relecture obligatoire par une autre personne, qui bloquerait une mise à jour urgente faute de relecteur disponible.
 - **Inconvénient accepté** : une erreur peut passer si la CI ne la voit pas ; les tests (v1 : base, route, Playwright) sont là pour réduire ce risque.
+
+## 2026-12-16 — Fusion automatique et `npm run ship`
+
+- **Contexte** : avec la protection de `main`, chaque modification demande une branche, une pull request, l'attente de la CI puis la fusion. Manu doit pouvoir mettre le site à jour vite, sans surveiller la CI.
+- **Choix** (Manu) : fusion automatique activée sur le dépôt (GitHub fusionne dès que la CI est verte) et suppression automatique des branches fusionnées. Le script `npm run ship` (`scripts/ship.sh`) enchaîne l'envoi de la branche, l'ouverture de la pull request et la demande de fusion automatique.
+- **Écarté** : autoriser l'envoi direct sur `main` avec la CI après coup (le code cassé serait déjà dans `main`, puis en ligne quand le déploiement deviendra automatique).
+- **Inconvénient accepté** : il faut l'outil `gh`, connecté avec son propre compte.
