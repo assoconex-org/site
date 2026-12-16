@@ -14,8 +14,10 @@ Les décisions de fond (pourquoi Next.js, Supabase, Cloudflare, quelles données
   1. `git switch main && git pull` : partir de la dernière version ;
   2. `git switch -c fix/texte-accueil` : une branche par sujet, nommée comme les commits (`feat/`, `fix/`, `docs/`, `chore/`) ;
   3. modifier, vérifier en local, commiter ;
-  4. `git push -u origin fix/texte-accueil`, puis `gh pr create` (ou le bouton « Compare & pull request » sur GitHub) ;
-  5. la CI tourne (moins d'une minute) ; au vert, on fusionne (`gh pr merge --merge --delete-branch`, ou le bouton « Merge » sur GitHub), puis `git switch main && git pull`.
+  4. **`npm run ship`** : envoie la branche, ouvre la pull request (titre et texte tirés des commits) et demande à GitHub de la fusionner **tout seul dès que la CI est verte** ;
+  5. la CI tourne (moins d'une minute) : au vert, GitHub fusionne et efface la branche ; au rouge, rien n'entre dans `main` et GitHub te prévient. Ensuite, `git switch main && git pull`.
+- **Pourquoi une pull request alors que personne ne relit** : elle sert de porte. La CI vérifie le code **avant** qu'il entre dans `main`, pas après. Ça comptera encore plus quand Cloudflare mettra en ligne automatiquement tout ce qui arrive sur `main` (plan v1).
+- **`npm run ship` en détail** (`scripts/ship.sh`) : il refuse de tourner sur `main` ou s'il reste des modifications non commitées ; il n'ouvre la pull request que si la branche n'en a pas encore (après de nouveaux commits, relancer `npm run ship` les envoie dans la même pull request) ; il demande la fusion automatique. Il faut l'outil GitHub en ligne de commande (`gh`), connecté avec **son propre compte** (`gh auth login`), pas celui de l'asso. Suivre la CI : `gh pr checks --watch`. Sans le script, la même chose à la main : `git push -u origin <branche>`, `gh pr create --fill`, `gh pr merge --auto --merge` (ou les boutons de GitHub).
 - **Pas de relecture obligatoire** : celui qui code fusionne seul dès que la CI est verte. Jacques relit quand il a le temps, sans bloquer une mise à jour (`DECISIONS.md`).
 - **La CI** (`.github/workflows/ci.yml`) : à chaque pull request et à chaque arrivée sur `main`, GitHub installe le projet sur une machine neuve et lance le lint, le build et les tests. Une croix rouge = la pull request ne peut pas être fusionnée ; le détail de l'erreur est dans l'onglet « Checks ».
 - **Lancer le site sur ton ordi** : `npm run dev`, puis ouvrir http://localhost:3000. Il se recharge tout seul à chaque modification.
@@ -77,6 +79,8 @@ Versions installées : Next.js 16.5.0, React 19.3.1, Node 24.21. Les trois `npm 
 | `README.md` | La présentation du site : quoi, comment le lancer, où trouver quoi | Réécrit le 06/12 (remplace celui de Next.js). |
 | `CHANGELOG.md`, `DECISIONS.md`, `ERRORS.md` | Le suivi du code : ce qui change à chaque étape, les choix techniques et pourquoi, les bugs résolus | Ajoutés le 06/12, tenus à jour à chaque étape. |
 | `GUIDE.md` | Ce guide | Mis à jour à chaque étape. |
+| `.github/workflows/ci.yml` | La CI (ajoutée le 16/12) | Lint, build, tests sur une machine neuve de GitHub, à chaque pull request et sur `main`. |
+| `scripts/ship.sh` | Le script de `npm run ship` (ajouté le 16/12) | Envoie la branche, ouvre la pull request, demande la fusion automatique quand la CI est verte. |
 
 **Le code** (`src/app/`)
 
