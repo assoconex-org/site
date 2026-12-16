@@ -3,16 +3,26 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+    ...nextVitals,
+    ...nextTs,
+    {
+        rules: {
+            // v0: the mockup photos are already small (under 70 KB each) and next/image would need
+            // Cloudflare's image service to resize them. To revisit when the HD photos arrive (see DECISIONS.md).
+            "@next/next/no-img-element": "off",
+        },
+    },
+    // Override default ignores of eslint-config-next.
+    globalIgnores([
+        // Default ignores of eslint-config-next:
+        ".next/**",
+        "out/**",
+        "build/**",
+        "next-env.d.ts",
+        // Cloudflare build output and generated types
+        ".open-next/**",
+        "cloudflare-env.d.ts",
+    ]),
 ]);
 
 export default eslintConfig;

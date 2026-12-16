@@ -1,0 +1,25 @@
+// Cloudflare Workers configuration (OpenNext guide "Existing Next.js apps", checked on 2026-12-15).
+// The site is fully static in v0: no R2 bucket, no image service.
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "conex-site",
+    "main": ".open-next/worker.js",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [
+        // Node.js APIs, required by Next.js
+        "nodejs_compat",
+        // fetch() may only reach public addresses
+        "global_fetch_strictly_public"
+    ],
+    "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS"
+    },
+    "services": [
+        {
+            // Lets the Worker call itself (used by OpenNext); must match "name"
+            "binding": "WORKER_SELF_REFERENCE",
+            "service": "conex-site"
+        }
+    ]
+}

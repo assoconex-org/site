@@ -1,0 +1,11 @@
+# Headers for files served directly by Cloudflare (public/ and _next/static skip the Worker).
+# Keep the security headers in sync with next.config.ts.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Build files never change (their name contains a hash): cache them for a year.
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable

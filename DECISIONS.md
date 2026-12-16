@@ -31,3 +31,66 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** : identité réglée pour ce dépôt seulement (Emmanuel Berté, adresse noreply GitHub), et premier commit corrigé avant tout envoi.
 - **Écarté** : garder l'adresse perso, qui serait visible par tous dans l'historique d'un dépôt de l'asso.
 - **Inconvénient accepté** : à refaire si le dépôt est recloné ailleurs (le réglage ne vaut que pour ce dossier).
+
+## 2026-12-15 — Indentation à 4 espaces, fixée par `.editorconfig`
+
+- **Contexte** : `create-next-app` génère du code indenté à 2 espaces ; WebStorm indentait à 4.
+- **Choix** (Manu) : 4 espaces pour le code (TypeScript, CSS, JS, JSON), écrits dans `.editorconfig`, que WebStorm, VS Code et la plupart des éditeurs lisent seuls. Fichiers existants convertis.
+- **Exceptions** : `package.json`, `package-lock.json` et les fichiers YAML restent à 2 espaces (npm et les outils YAML les écrivent ainsi).
+- **Inconvénient accepté** : les exemples des docs de Next et des bibliothèques sont à 2 espaces ; on les réindente en les copiant (`⌥⌘L` dans WebStorm).
+
+## 2026-12-15 — Tailles en `rem`, pas en `px`
+
+- **Contexte** : la maquette écrivait les tailles de texte, l'échelle d'espacement et la hauteur des boutons en pixels. Les pixels ignorent le réglage « taille du texte » du navigateur, que changent les personnes qui voient mal.
+- **Choix** (Manu) : `rem` (1rem = la taille de texte du visiteur, 16 px par défaut) pour le texte, les espacements et la hauteur des contrôles ; `em` pour l'espacement des lettres ; `vw` seulement dans les `clamp()` ; `px` seulement pour ce qui ne doit pas grossir (filets, contours, flou, petits décalages d'animation, largeur maximale de 1 680 px, points de rupture). Règles écrites en tête de `globals.css`.
+- **Écarté** : `%` et `em` pour les tailles de texte (ils se multiplient d'un parent à l'autre).
+- **Inconvénient accepté** : aucun à l'écran avec les réglages par défaut (valeurs identiques à 16 px) ; les points de rupture restent en `px`.
+
+## 2026-12-15 — Pas d'apparition au défilement en v0
+
+- **Contexte** : la maquette faisait apparaître les blocs en fondu au défilement, en CSS pur (`animation-timeline: view()`). Dans Safari, l'effet reste bloqué à moitié (titre gris) quand on revient sur une page par un lien.
+- **Choix** (Manu) : on retire l'effet pour l'instant ; les blocs sont visibles d'emblée. Les animations au défilement seront reprises en v2 (BACKLOG : animations avancées).
+- **Écarté** : un petit script (IntersectionObserver) qui aurait marché partout, jugé inutile avant le chantier animations de la v2.
+- **Inconvénient accepté** : un peu moins de mouvement que la maquette. La montée du titre « Art connects people » reste.
+
+## 2026-12-15 — Une seule feuille de style globale, pas de CSS Modules
+
+- **Contexte** : Next.js propose les CSS Modules (un fichier de style par composant, dont les classes sont renommées pour ne pas se mélanger). La maquette a une seule feuille de style, construite comme un système (variables, 7 tailles, grille, règles par largeur d'écran).
+- **Choix** : `style.css` de la maquette repris tel quel dans `src/app/globals.css`, chargé une fois par `layout.tsx`.
+- **Écarté** : découper en CSS Modules. Pour 3 pages, ça éparpille un système pensé d'un bloc, et ça éloigne le code de la maquette validée.
+- **Inconvénient accepté** : toutes les classes sont globales, donc deux composants peuvent se gêner avec le même nom. À surveiller quand le site grandit (v1.1) ; un composant précis pourra passer en CSS Module sans toucher au reste.
+
+## 2026-12-15 — Noms des classes CSS en anglais
+
+- **Contexte** : la maquette mélangeait des classes en français et en anglais.
+- **Choix** (Manu) : tout en anglais, comme le reste du code (variables, fonctions, commentaires). Les textes affichés restent en français.
+- **Écarté** : garder les noms de la maquette, pour faciliter la comparaison.
+- **Inconvénient accepté** : on ne peut plus copier une règle de la maquette sans la renommer.
+
+## 2026-12-15 — `<img>` plutôt que `next/image`
+
+- **Contexte** : `next/image` redimensionne et convertit les images à la volée. Sur Cloudflare, il lui faut le service d'images de Cloudflare (une liaison de plus, et payant au-delà d'un quota).
+- **Choix** : de simples balises `<img>`, avec largeur, hauteur et `loading="lazy"` hors du haut de page. La règle ESLint qui l'interdit est coupée dans `eslint.config.mjs`.
+- **Écarté** : `next/image` dès la v0, alors que les photos de la maquette pèsent déjà moins de 70 Ko chacune.
+- **Inconvénient accepté** : pas de taille adaptée à chaque écran. **À revoir à l'arrivée des photos HD de Micael** (les réduire avant de les poser, ou brancher le service d'images).
+
+## 2026-12-15 — Pas d'indexation en v0
+
+- **Contexte** : la v0 est sur une adresse d'aperçu (`workers.dev`), avec un formulaire inactif. Le vrai site sera sur assoconex.fr.
+- **Choix** : `robots: { index: false, follow: false }` dans `layout.tsx` : les moteurs de recherche ne listent pas l'adresse d'aperçu.
+- **Écarté** : laisser indexer, au risque que Google retienne l'adresse provisoire plutôt que assoconex.fr.
+- **Inconvénient accepté** : **à retirer à la mise en ligne de la v1** sur assoconex.fr (avec un `robots.txt` et un plan du site).
+
+## 2026-12-15 — Formulaire visible mais désactivé en v0
+
+- **Contexte** : la base, les règles du serveur et les mails arrivent avec la v1. La v0 sert à montrer le site au bureau.
+- **Choix** : le formulaire est complet et se remplit (on peut tester les blocs qui apparaissent), mais le bouton est désactivé et rien n'est envoyé, avec la phrase « Les adhésions ne sont pas encore ouvertes. ».
+- **Écarté** : cacher le formulaire (le bureau n'aurait rien pu relire), ou un formulaire qui fait semblant d'envoyer (trompeur pour un vrai visiteur).
+- **Inconvénient accepté** : quelqu'un peut remplir tout le formulaire avant de voir qu'il ne part pas. La phrase est juste sous le bouton.
+
+## 2026-12-15 — Menu mobile à bouton ☰/✕
+
+- **Contexte** : sous 600 px, la barre du haut n'a pas la place pour tous ses liens, et la v1.1 ajoutera deux pages.
+- **Choix** (Manu) : « Adhérer » reste visible, et un bouton ☰ ouvre la liste de toutes les pages (il devient ✕ quand le menu est ouvert). Le menu se ferme par Échap ou au changement de page.
+- **Écarté** : la barre de la maquette sur téléphone (les liens se serraient, et ne tiendront plus avec 5 pages).
+- **Inconvénient accepté** : un peu de JavaScript dans le navigateur (`NavLinks.tsx` est un composant client).
