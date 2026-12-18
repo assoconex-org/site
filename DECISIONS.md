@@ -122,3 +122,10 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** (Manu) : fusion automatique activée sur le dépôt (GitHub fusionne dès que la CI est verte) et suppression automatique des branches fusionnées. Le script `npm run ship` (`scripts/ship.sh`) enchaîne l'envoi de la branche, l'ouverture de la pull request et la demande de fusion automatique.
 - **Écarté** : autoriser l'envoi direct sur `main` avec la CI après coup (le code cassé serait déjà dans `main`, puis en ligne quand le déploiement deviendra automatique).
 - **Inconvénient accepté** : il faut l'outil `gh`, connecté avec son propre compte.
+
+## 2026-12-18 — Équipe « Responsables du site » : seuls les responsables fusionnent sans approbation
+
+- **Contexte** : Jacques va rejoindre le dépôt. Manu veut fusionner lui-même les pull requests de Jacques, et l'asso nommera sans doute plus tard d'autres responsables du site.
+- **Choix** (Manu) : une équipe GitHub « Responsables du site » (droits admin sur le dépôt `site` seulement), et une seconde règle « Review for non-maintainers » qui exige une approbation, avec une exception pour cette équipe (par pull request seulement). La règle « Protect main » (pull request et CI verte) reste sans exception, responsables compris.
+- **Écarté** : rendre les futurs responsables propriétaires (Owner) de l'organisation, rôle qui donne tous les pouvoirs sur l'organisation entière ; une simple règle orale « Jacques ouvre, Manu fusionne », non imposée par GitHub.
+- **Inconvénient accepté** : deux règles à comprendre au lieu d'une ; ajouter un responsable se fait dans l'équipe, pas dans les règles.
