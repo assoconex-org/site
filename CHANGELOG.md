@@ -6,6 +6,12 @@ Versions : chaque mise en ligne prend un numéro. **0.1** = la v0 (les pages, fo
 
 ## [Non publié]
 
+### Ajouté
+- Dépôt public sur GitHub (16/12) : https://github.com/assoconex-org/site.
+- CI (`.github/workflows/ci.yml`) : lint, build et tests à chaque pull request et sur `main`.
+- `npm run ship` (`scripts/ship.sh`) : envoie la branche, ouvre la pull request, attend la CI, puis fusionne (ou attend l'approbation d'un responsable du site).
+- `GUIDE.md` : travailler en pull requests, la CI, les règles sur `main`, l'équipe « Responsables du site ».
+
 ## [0.1] — 2026-12-15
 
 Première mise en ligne, sur l'adresse d'aperçu https://conex-site.assoconex.workers.dev (non indexée).
