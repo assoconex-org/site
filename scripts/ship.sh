@@ -26,9 +26,21 @@ if ! gh pr view "$branch" --json state --jq '.state' 2>/dev/null | grep -q OPEN;
     gh pr create --fill --base main --head "$branch"
 fi
 
-# Merge automatically once the CI is green; GitHub then deletes the branch.
-gh pr merge "$branch" --auto --merge
+# Wait for the CI on this pull request; stop here if it fails (nothing enters main).
+echo "ship: waiting for the CI (about 40 s)..."
+sleep 10
+if ! gh pr checks "$branch" --watch --fail-fast --interval 10; then
+    echo "ship: the CI failed, nothing was merged. Fix it, commit, then run npm run ship again." >&2
+    exit 1
+fi
 
-echo "ship: $branch will be merged into main as soon as the CI is green."
-echo "      Follow it with: gh pr checks $branch --watch"
-echo "      Then come back to main: git switch main && git pull"
+# CI green. A member of the "Responsables du site" team may merge without an approval
+# (--admin uses that exception; the CI rule has none). Anyone else: GitHub merges
+# automatically once a maintainer has approved. GitHub then deletes the branch.
+if gh pr merge "$branch" --merge --admin 2>/dev/null; then
+    echo "ship: $branch is merged into main."
+    echo "      Come back to main: git switch main && git pull"
+else
+    gh pr merge "$branch" --auto --merge
+    echo "ship: CI green; $branch will be merged once a site maintainer approves it."
+fi
