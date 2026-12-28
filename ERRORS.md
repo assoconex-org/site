@@ -15,3 +15,16 @@ Bug puis cause puis correctif, cherchable. Ajout uniquement.
 - **Symptôme** : sur téléphone, dans Safari, les dernières lettres des lignes du champ « Parle-nous un peu de toi » étaient coupées, et l'exemple (en texte indicatif) était illisible.
 - **Cause** : Safari ne réserve pas de marge à droite pour le texte d'un `<textarea>`. Et un texte indicatif long ne tient pas sur un petit écran.
 - **Correctif** : une petite marge intérieure à droite, une zone qui grandit avec son texte (là où le navigateur le permet), et l'exemple déplacé sous le champ en texte d'aide toujours visible. Commit `074d8ac`.
+
+## 2026-12-28 — `npm run db:types` remplace les types de la base par un message d'erreur
+
+- **Symptôme** : le build échoue sur `database.types.ts`, qui contient un message de la CLI Supabase.
+- **Cause** : Docker était arrêté. La redirection `>` vide le fichier avant même que la commande échoue.
+- **Correctif** : la commande écrit dans un fichier temporaire, renommé seulement si elle réussit.
+
+## 2026-12-28 — La console signale un `eval` bloqué par la CSP
+
+- **Symptôme** : sur `/adherer`, Lighthouse relève une violation de `script-src` (`eval`).
+- **Cause** : Zod essaie de fabriquer du code pour aller plus vite. La CSP l'interdit ; Zod s'en passe, mais le navigateur le signale.
+- **Correctif** : `z.config({ jitless: true })` dans `schema.ts`.
+- **À retenir** : invisible avec `npm run dev`, où `eval` est autorisé pour React. La CSP se vérifie sur `npm run preview`.

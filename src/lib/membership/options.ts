@@ -2,7 +2,7 @@
  * The choices offered by the membership form.
  * `value` is what gets stored (English, same as the database, see site/projet/modele-donnees.md);
  * `label` is what the visitor reads (French, from the mockup). The form and the server
- * rules (v1) both read these lists, so a choice is added or renamed in one place.
+ * rules both read these lists, so a choice is added or renamed in one place.
  * `as const` keeps the exact values in the types ("artist" | "motivated", not just string);
  * `satisfies` still checks that each entry is an Option.
  */

@@ -41,7 +41,7 @@ const VALUES = [
     },
 ] as const;
 
-/** The about page: story, vision, values, team (text only in v0), then the call to join. */
+/** The about page: story, vision, values, team (text only for now), then the call to join. */
 export default function AboutPage() {
     return (
         <main id="main-content">
@@ -78,7 +78,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            <section className="band with-backdrop vision">
+            <section className="band with-backdrop">
                 <img className="backdrop" src="/img/silhouette.jpg" alt="" width={552} height={660} loading="lazy" />
                 <div className="grid">
                     <h2 className="t-title">Notre vision</h2>
@@ -93,7 +93,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            <section className="band values">
+            <section className="band">
                 <div className="grid">
                     <h2 className="t-title">Ce qui<br />nous tient</h2>
                     <div className="row cols-4">
@@ -107,8 +107,8 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Team, text only in v0: the row of photos comes when names, roles and photos are ready (plan v1, task 11) */}
-            <section className="band team">
+            {/* Text only: a row of photos will come once we have everyone's photo, name and role */}
+            <section className="band">
                 <div className="grid">
                     <h2 className="t-title">L&apos;équipe</h2>
                     <p className="t-intro">

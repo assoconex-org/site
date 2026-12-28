@@ -1,3 +1,6 @@
+/** The official address. Written in the shared links and the sitemap, wherever the site runs. */
+export const SITE_URL = "https://assoconex.fr";
+
 /**
  * The site's page addresses, written once.
  * Every link uses these constants: renaming a page is a one-line change.
@@ -6,6 +9,8 @@ export const ROUTES = {
     home: "/",
     about: "/qui-sommes-nous",
     membership: "/adherer",
+    legal: "/mentions-legales",
+    privacy: "/donnees-personnelles",
 } as const;
 
 /** One entry of the mobile menu: the text shown and the page it opens. */

@@ -50,7 +50,7 @@ export default function HomePage() {
                 </div>
             </header>
 
-            <section className="band light manifesto">
+            <section className="band light">
                 <div className="grid">
                     <h2 className="t-title">Pas de vitrine.<br />Juste des gens,<br />des voix, du feu.</h2>
                     <p className="t-intro">Née à Lille dans un studio partagé, portée par six artistes indépendants.</p>
@@ -60,7 +60,7 @@ export default function HomePage() {
                 </div>
             </section>
 
-            <section className="band activities">
+            <section className="band">
                 <div className="grid">
                     <h2 className="t-title">Ce que<br />nous faisons</h2>
                     <div className="row cols-3">

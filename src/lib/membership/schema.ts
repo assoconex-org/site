@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isMinor } from "./age";
+import { isMinor, todayInParis } from "./age";
 import {
     AVAILABILITIES,
     DISCIPLINES,
@@ -15,6 +15,9 @@ import {
  * and the server (which never trusts what it receives).
  * Field names are the columns of the database, see site/projet/modele-donnees.md.
  */
+
+// Without this, Zod tries to generate code to go faster, which our security policy forbids (next.config.ts).
+z.config({ jitless: true });
 
 const MAX_LENGTH = {
     name: 100,
@@ -104,10 +107,10 @@ export type MembershipRequestResult =
  * Checks a membership request and cleans it (spaces around texts, empty fields).
  *
  * @param input what the form or the API received: it can be anything
- * @param today defaults to now; passed by tests to get a fixed date
+ * @param today defaults to today in France; passed by tests to get a fixed date
  * @returns the cleaned request, or every error at once (`fieldErrors` is empty if `input` is not an object)
  */
-export function parseMembershipRequest(input: unknown, today: Date = new Date()): MembershipRequestResult {
+export function parseMembershipRequest(input: unknown, today: Date = todayInParis()): MembershipRequestResult {
     const fields = withoutEmptyFields(input);
     const result = membershipRequestSchema.safeParse(fields);
 

@@ -1,6 +1,7 @@
 # Headers for files served directly by Cloudflare (public/ and _next/static skip the Worker).
-# Keep the security headers in sync with next.config.ts.
+# Same security headers as in next.config.ts, with a stricter policy: a lone file needs nothing else.
 /*
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

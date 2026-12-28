@@ -64,8 +64,58 @@ jobs:
       - name: Install the exact dependencies of package-lock.json
         run: npm ci
 
-      - name: Start Postgres and apply the migrations
-        run: npx supabase db start
+      # The database and its API, without the screens used on a developer's computer.
+      - name: Start Supabase and apply the migrations
+        run: npx supabase start --exclude studio,postgres-meta
 
       - name: Access rules and constraints (pgTAP)
         run: npm run test:db
+
+      - name: Data layer against the real API (Vitest)
+        run: npm run test:int
+
+  # The form, filled in by real browsers (computer and phone) on the site and its database.
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js 24 (npm cache keyed on package-lock.json)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install the exact dependencies of package-lock.json
+        run: npm ci
+
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Start Supabase and apply the migrations
+        run: npx supabase start --exclude studio,postgres-meta
+
+      # Local keys, made for tests: none of them opens anything online.
+      - name: Write .dev.vars with the keys of this local database
+        run: |
+          cp .dev.vars.example .dev.vars
+          key=$(npx supabase status -o json | jq -r .SECRET_KEY)
+          sed -i "s|^SUPABASE_SECRET_KEY=.*|SUPABASE_SECRET_KEY=$key|" .dev.vars
+
+      - name: Scenarios and accessibility (Playwright)
+        run: npm run test:e2e
+
+      # `next dev` allows more than the real site (eval): the security policy is checked on the Cloudflare build.
+      - name: Build for Cloudflare and start it
+        run: |
+          npm run preview > preview.log 2>&1 &
+          timeout 180 bash -c 'until curl -sf -o /dev/null http://localhost:8787; do sleep 2; done' \
+            || { cat preview.log; exit 1; }
+
+      - name: Pages, indexing and security policy on that build
+        run: npm run test:e2e -- e2e/site.spec.ts
+        env:
+          E2E_BASE_URL: http://localhost:8787

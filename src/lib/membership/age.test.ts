@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMinor } from "./age";
+import { isMinor, todayInParis } from "./age";
 
 const TODAY = new Date(2026, 11, 15); // 15 December 2026, local time (months start at 0)
 
@@ -36,5 +36,16 @@ describe("isMinor", () => {
         // Born 29/02/2008: turns 18 on 1 March 2026 (no 29 February that year)
         expect(isMinor("2008-02-29", new Date(2026, 1, 28))).toBe(true);
         expect(isMinor("2008-02-29", new Date(2026, 2, 1))).toBe(false);
+    });
+});
+
+describe("todayInParis", () => {
+    it.each([
+        ["just after midnight in winter", "2026-12-14T23:30:00Z", [2026, 11, 15]],
+        ["just after midnight in summer", "2026-07-14T22:30:00Z", [2026, 6, 15]],
+        ["just before midnight", "2026-12-15T22:59:00Z", [2026, 11, 15]],
+    ])("gives the day in France %s, wherever the code runs", (_case, now, [year, month, day]) => {
+        const today = todayInParis(new Date(now));
+        expect([today.getFullYear(), today.getMonth(), today.getDate()]).toEqual([year, month, day]);
     });
 });
