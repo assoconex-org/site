@@ -46,8 +46,10 @@ export default function SiteFooter() {
 
                 <div className="footer-legal t-note">
                     <span>Conex · association loi 1901</span>
-                    {/* Links to the legal pages come with v1 (plan v1, task 10). */}
-                    <span>Mentions légales · Données personnelles</span>
+                    <span className="footer-legal-links">
+                        <Link href={ROUTES.legal}>Mentions légales</Link>
+                        <Link href={ROUTES.privacy}>Données personnelles</Link>
+                    </span>
                 </div>
             </div>
         </footer>

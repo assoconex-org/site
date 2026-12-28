@@ -107,7 +107,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Team, text only in v0: the row of photos comes when names, roles and photos are ready (plan v1, task 11) */}
+            {/* Text only: a row of photos will come once we have everyone's photo, name and role */}
             <section className="band team">
                 <div className="grid">
                     <h2 className="t-title">L&apos;équipe</h2>

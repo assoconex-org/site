@@ -12,7 +12,9 @@ async function expectNoViolation(page: Page) {
 
 test.use({ contextOptions: { reducedMotion: "reduce" } }); // no text caught halfway through an animation
 
-for (const path of ["/", "/qui-sommes-nous", "/adherer", "/une-page-qui-nexiste-pas"]) {
+for (const path of [
+    "/", "/qui-sommes-nous", "/adherer", "/mentions-legales", "/donnees-personnelles", "/une-page-qui-nexiste-pas",
+]) {
     test(`${path} has no accessibility violation`, async ({ page }) => {
         await page.goto(path);
         await expectNoViolation(page);
