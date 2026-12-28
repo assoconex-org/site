@@ -67,6 +67,10 @@ describe("buildNotificationEmail", () => {
 });
 
 describe("notifyWithRetry", () => {
+    /** Replaces the real pauses, and remembers their length. */
+    const wait = vi.fn(async () => {});
+    afterEach(() => wait.mockClear());
+
     /** A fake sender that gives these results one after the other, and remembers its messages. */
     function senderReturning(...results: (boolean | Error)[]) {
         const messages: EmailMessage[] = [];
@@ -83,13 +87,13 @@ describe("notifyWithRetry", () => {
 
     it("sends once when it works", async () => {
         const { send, messages } = senderReturning(true);
-        expect(await notifyWithRetry(send, REQUEST)).toBe(true);
+        expect(await notifyWithRetry(send, REQUEST, wait)).toBe(true);
         expect(messages).toHaveLength(1);
     });
 
     it("tries again after a failure, with the same key so that only one email can arrive", async () => {
         const { send, messages } = senderReturning(false, true);
-        expect(await notifyWithRetry(send, REQUEST)).toBe(true);
+        expect(await notifyWithRetry(send, REQUEST, wait)).toBe(true);
         expect(messages.map((message) => message.idempotencyKey)).toEqual([
             `membership-request/${REQUEST.id}`,
             `membership-request/${REQUEST.id}`,
@@ -98,13 +102,19 @@ describe("notifyWithRetry", () => {
 
     it("gives up after 3 attempts", async () => {
         const { send, messages } = senderReturning(false, false, false, true);
-        expect(await notifyWithRetry(send, REQUEST)).toBe(false);
+        expect(await notifyWithRetry(send, REQUEST, wait)).toBe(false);
         expect(messages).toHaveLength(3);
+    });
+
+    it("waits longer and longer between two attempts, and not after the last one", async () => {
+        const { send } = senderReturning(false, false, false);
+        await notifyWithRetry(send, REQUEST, wait);
+        expect(wait.mock.calls).toEqual([[1000], [4000]]);
     });
 
     it("treats an exception as a failure", async () => {
         const { send } = senderReturning(new Error("network"), true);
-        expect(await notifyWithRetry(send, REQUEST)).toBe(true);
+        expect(await notifyWithRetry(send, REQUEST, wait)).toBe(true);
     });
 });
 

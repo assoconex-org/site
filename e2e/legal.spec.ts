@@ -13,9 +13,12 @@ test.describe("legal pages", () => {
         });
     }
 
-    test("the form leads to the privacy page", async ({ page }) => {
+    test("reading the privacy page from the form does not lose the answers", async ({ page }) => {
         await page.goto("/adherer");
-        await page.locator("form").getByRole("link", { name: "Données personnelles" }).click();
-        await expect(page).toHaveURL("/donnees-personnelles");
+        await page.getByLabel("Ville *").fill("Lille");
+        const newTab = page.waitForEvent("popup");
+        await page.locator("form").getByRole("link", { name: /Données personnelles/ }).click();
+        await expect(await newTab).toHaveURL("/donnees-personnelles");
+        await expect(page.getByLabel("Ville *")).toHaveValue("Lille");
     });
 });

@@ -190,6 +190,98 @@ test("a blocked anti-robot check is explained", async ({ page }) => {
     expect(posts.count).toBe(0);
 });
 
+test.describe("before the page is ready", () => {
+    test("nothing can be sent, and the answers given early are taken into account", async ({ page }) => {
+        // Holds the scripts back: the form is on screen, but nothing runs yet.
+        let release = () => {};
+        const released = new Promise<void>((resolve) => { release = resolve; });
+        await page.route("**/_next/static/**/*.js*", async (route) => {
+            await released;
+            await route.continue();
+        });
+        await page.goto("/adherer", { waitUntil: "commit" });
+        await page.getByLabel("Date de naissance *").fill(bornYearsAgo(12));
+        await choose(page, "requested_status", "active_member");
+        await expect(submitButton(page)).toBeDisabled();
+
+        release();
+        await expect(submitButton(page)).toBeEnabled();
+        await expect(page.getByText("Tu as moins de 18 ans")).toBeVisible();
+        await expect(page.getByText("Tes disponibilités")).toBeVisible();
+    });
+
+    test("without JavaScript, the form says what to do", async ({ browser }) => {
+        const context = await browser.newContext({ javaScriptEnabled: false });
+        const page = await context.newPage();
+        await page.goto("/adherer");
+        const message = page.locator("form noscript");
+        await expect(message).toBeVisible();
+        // Playwright leaves <noscript> out of the texts it reads, hence the HTML.
+        expect(await message.innerHTML()).toContain("Ce formulaire a besoin de JavaScript");
+        await expect(submitButton(page)).toBeDisabled();
+        await context.close();
+    });
+});
+
+test("touching the button without clicking does not hide the next error", async ({ page }) => {
+    await submitButton(page).dispatchEvent("pointerdown");
+    await submitButton(page).dispatchEvent("pointercancel");
+    await page.waitForTimeout(400); // longer than CLICK_DELAY_MS
+    await page.getByLabel("E-mail *", { exact: true }).fill("camille");
+    await page.getByLabel("E-mail *", { exact: true }).blur();
+    await expect(page.locator(".field-error")).toHaveCount(1);
+});
+
+test("the focused field stands out among the fields in error", async ({ page }) => {
+    await submitButton(page).click();
+    await expect(page.getByLabel("Prénom *")).toBeFocused();
+    await expect(page.getByLabel("Prénom *")).toHaveCSS("outline-style", "solid");
+    await expect(page.getByLabel("Nom *", { exact: true })).toHaveCSS("outline-style", "none");
+});
+
+test.describe("anti-robot check", () => {
+    const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js*";
+
+    test("sending again works once the network is back", async ({ page }) => {
+        await page.route(SCRIPT, (route) => route.abort());
+        await page.reload();
+        await fillRequiredFields(page);
+        await page.unroute(SCRIPT);
+        await submitButton(page).click();
+        await expect(page.getByRole("heading", { name: THANKS })).toBeVisible();
+    });
+
+    test("a visitor asked to tick a box has all the time they need", async ({ page }) => {
+        // A stand-in for Turnstile that asks for a click at once, and gives its token when told to.
+        await page.route(SCRIPT, (route) => route.fulfill({
+            contentType: "text/javascript",
+            body: `window.turnstile = {
+                render(container, options) {
+                    options["before-interactive-callback"]();
+                    window.tickTheBox = () => {
+                        options["after-interactive-callback"]();
+                        options.callback("XXXX.DUMMY.TOKEN.XXXX");
+                    };
+                    return "widget";
+                },
+                reset() {}, remove() {},
+            };`,
+        }));
+        await page.clock.install();
+        await page.reload();
+        await fillRequiredFields(page);
+        const instruction = page.getByText("coche la case ci-dessous");
+        await expect(instruction).toBeVisible();
+        await submitButton(page).click();
+        await page.clock.runFor(60_000);
+        await expect(page.getByRole("button", { name: "Envoi en cours…" })).toBeVisible();
+
+        await page.evaluate("window.tickTheBox()");
+        await expect(instruction).toBeHidden();
+        await expect(page.getByRole("heading", { name: THANKS })).toBeVisible();
+    });
+});
+
 test.describe("when the server refuses", () => {
     test("an expired check gives a new one, without losing the answers", async ({ page }) => {
         await page.route(API, (route) => route.fulfill({ status: 403, json: { error: "turnstile" } }), { times: 1 });
@@ -210,6 +302,32 @@ test.describe("when the server refuses", () => {
         await submitButton(page).click();
         await expect(page.getByLabel("Ville *")).toBeFocused();
         await expect(page.getByLabel("Ville *")).toHaveAccessibleDescription("Message du serveur.");
+    });
+
+    test("an error on a question that is not shown is explained too", async ({ page }) => {
+        const fieldErrors = { parent_email: ["Message du serveur."] };
+        await page.route(API, (route) => route.fulfill({ status: 400, json: { error: "validation", fieldErrors } }));
+        await fillRequiredFields(page);
+        await submitButton(page).click();
+        await expect(page.getByRole("alert").filter({ hasText: "Recharge la page" })).toBeVisible();
+    });
+
+    test("the same answers sent again keep the same id, corrected ones get another", async ({ page }) => {
+        const ids: string[] = [];
+        await page.route(API, async (route) => {
+            ids.push(route.request().postDataJSON().request_id);
+            await route.abort(); // the answer gets lost
+        });
+        await fillRequiredFields(page);
+        for (const city of ["Lille", "Lille", "Roubaix"]) {
+            await page.getByLabel("Ville *").fill(city);
+            const count = ids.length;
+            await submitButton(page).click();
+            await expect.poll(() => ids.length).toBe(count + 1);
+            await expect(submitButton(page)).toBeEnabled();
+        }
+        expect(ids[0]).toBe(ids[1]);
+        expect(ids[2]).not.toBe(ids[1]);
     });
 
     for (const [status, message] of [

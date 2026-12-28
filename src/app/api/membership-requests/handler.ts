@@ -8,12 +8,14 @@ export type RouteDeps = {
     /** False when this address sends too many requests. */
     rateLimit: (ip: string | null) => Promise<boolean>;
     verifyTurnstile: (token: string | undefined, ip: string | null) => Promise<boolean>;
-    createRequest: (input: MembershipRequestInput) => Promise<{ id: string }>;
+    /** `id` is chosen by the form: recording twice with the same one has no effect. */
+    createRequest: (input: MembershipRequestInput, id: string | undefined) => Promise<{ id: string }>;
     /** Tells the board about the request that was just recorded. */
     notify: (id: string) => Promise<void>;
 };
 
 const MAX_BODY_BYTES = 32 * 1024;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
  * Receives a membership request. The checks go from the cheapest to the most expensive,
@@ -38,7 +40,7 @@ export async function handleMembershipRequest(request: Request, deps: RouteDeps)
             return Response.json({ error: "invalid_json" }, { status: 400 });
         }
 
-        if (!(await deps.verifyTurnstile(readToken(body), ip))) {
+        if (!(await deps.verifyTurnstile(readText(body, "turnstile_token"), ip))) {
             return Response.json({ error: "turnstile" }, { status: 403 });
         }
 
@@ -47,7 +49,8 @@ export async function handleMembershipRequest(request: Request, deps: RouteDeps)
             return Response.json({ error: "validation", fieldErrors: result.fieldErrors }, { status: 400 });
         }
 
-        const { id } = await deps.createRequest(result.data);
+        const requestId = readText(body, "request_id");
+        const { id } = await deps.createRequest(result.data, UUID.test(requestId ?? "") ? requestId : undefined);
         await notifySafely(id, deps);
         return Response.json({ id }, { status: 201 });
     } catch (error) {
@@ -92,9 +95,11 @@ async function readLimitedText(request: Request): Promise<string | null> {
     }
 }
 
-function readToken(body: unknown): string | undefined {
-    if (typeof body !== "object" || body === null || !("turnstile_token" in body)) {
+/** The fields that come with the form without being part of the request. */
+function readText(body: unknown, name: "turnstile_token" | "request_id"): string | undefined {
+    if (typeof body !== "object" || body === null) {
         return undefined;
     }
-    return typeof body.turnstile_token === "string" ? body.turnstile_token : undefined;
+    const value = (body as Record<string, unknown>)[name];
+    return typeof value === "string" ? value : undefined;
 }

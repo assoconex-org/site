@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifyTurnstile } from "./turnstile";
 
 const SECRET = "secret";
@@ -7,6 +7,14 @@ const IP = "203.0.113.7";
 function fetchReturning(body: unknown, status = 200) {
     return vi.fn<typeof fetch>(async () => Response.json(body, { status }));
 }
+
+let logged: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+    logged = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe("verifyTurnstile", () => {
     it("asks Cloudflare about the token, and accepts what it accepts", async () => {
@@ -28,6 +36,23 @@ describe("verifyTurnstile", () => {
     it("refuses what Cloudflare refuses", async () => {
         const fetchFn = fetchReturning({ success: false, "error-codes": ["timeout-or-duplicate"] });
         expect(await verifyTurnstile("token", SECRET, IP, fetchFn)).toBe(false);
+    });
+
+    it("says nothing in the logs about a token that is only expired or false", async () => {
+        for (const code of ["timeout-or-duplicate", "invalid-input-response"]) {
+            await verifyTurnstile("token", SECRET, IP, fetchReturning({ success: false, "error-codes": [code] }));
+        }
+        expect(logged).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["our secret is wrong", fetchReturning({ success: false, "error-codes": ["invalid-input-secret"] })],
+        ["Cloudflare is down", fetchReturning({}, 503)],
+        ["the network fails", vi.fn<typeof fetch>(async () => Promise.reject(new Error("network")))],
+    ])("reports it when %s, without the token nor the secret", async (_case, fetchFn) => {
+        await verifyTurnstile("visitor-token", "our-secret", IP, fetchFn);
+        expect(logged).toHaveBeenCalledOnce();
+        expect(JSON.stringify(logged.mock.calls)).not.toMatch(/visitor-token|our-secret/);
     });
 
     it.each([

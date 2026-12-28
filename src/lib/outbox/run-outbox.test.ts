@@ -32,10 +32,12 @@ async function run(waiting: NotificationRequest[], failing: string[] = []) {
         }
     });
     const log = { error: vi.fn<(message: string) => void>() };
-    const result = await runOutbox({ listUnnotified: async () => waiting, markNotified, send, now: NOW, log });
+    const wait = vi.fn(async () => {});
+    const result = await runOutbox({ listUnnotified: async () => waiting, markNotified, send, wait, now: NOW, log });
     return {
         result,
         send,
+        wait,
         marked: markNotified.mock.calls.map(([id]) => id),
         errors: log.error.mock.calls.map(([message]) => message),
     };
@@ -54,6 +56,11 @@ describe("runOutbox", () => {
         expect(result).toEqual({ sent: 2, failed: 0 });
         expect(marked).toEqual(["old", "recent"]);
         expect(errors).toEqual([]);
+    });
+
+    it("pauses between two requests, so as not to send too fast for Resend", async () => {
+        const { wait } = await run([OLD, RECENT]);
+        expect(wait.mock.calls).toEqual([[500]]);
     });
 
     it("never marks a request whose email did not leave, and goes on with the others", async () => {

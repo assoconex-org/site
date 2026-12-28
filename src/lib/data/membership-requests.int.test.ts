@@ -61,6 +61,16 @@ describe("createMembershipRequest", () => {
         });
     });
 
+    it("records once a request sent twice with the same id", async () => {
+        const id = crypto.randomUUID();
+        expect(await createMembershipRequest(server, VALID_REQUEST, id)).toEqual({ id });
+        expect(await createMembershipRequest(server, { ...VALID_REQUEST, image_consent_requested: true }, id))
+            .toEqual({ id });
+
+        const { data: consents } = await server.from("image_consents").select("id").eq("request_id", id);
+        expect(consents).toEqual([]); // the second one changed nothing
+    });
+
     it("throws when the database refuses the request", async () => {
         await expect(createMembershipRequest(server, REFUSED_REQUEST)).rejects.toThrow("23514");
     });

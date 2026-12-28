@@ -2,6 +2,7 @@ import { listUnnotifiedRequests, markNotified } from "@/lib/data/membership-requ
 import { createSupabaseAdmin } from "@/lib/data/supabase";
 import { createSendEmail } from "@/lib/email/notification";
 import { runOutbox } from "@/lib/outbox/run-outbox";
+import { wait } from "@/lib/wait";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- "expect-error" would fail once the file exists
 // @ts-ignore: written by the OpenNext build, absent before it
 import openNextWorker from "./.open-next/worker.js";
@@ -23,6 +24,7 @@ const worker = {
             listUnnotified: () => listUnnotifiedRequests(db, MAX_PER_RUN),
             markNotified: (id) => markNotified(db, id),
             send: createSendEmail(env),
+            wait,
             now: new Date(),
             log: console,
         });

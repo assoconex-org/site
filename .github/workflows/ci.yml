@@ -107,3 +107,15 @@ jobs:
 
       - name: Scenarios and accessibility (Playwright)
         run: npm run test:e2e
+
+      # `next dev` allows more than the real site (eval): the security policy is checked on the Cloudflare build.
+      - name: Build for Cloudflare and start it
+        run: |
+          npm run preview > preview.log 2>&1 &
+          timeout 180 bash -c 'until curl -sf -o /dev/null http://localhost:8787; do sleep 2; done' \
+            || { cat preview.log; exit 1; }
+
+      - name: Pages, indexing and security policy on that build
+        run: npm run test:e2e -- e2e/site.spec.ts
+        env:
+          E2E_BASE_URL: http://localhost:8787

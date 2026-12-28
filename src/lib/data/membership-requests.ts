@@ -12,9 +12,17 @@ export type NotificationRequest = Pick<
 
 const NOTIFICATION_COLUMNS = "id, first_name, last_name, city, profile, requested_status, birth_date, created_at";
 
-/** Records a request and, if the box was ticked, its image consent. Throws if the database refuses it. */
-export async function createMembershipRequest(db: Db, input: MembershipRequestInput): Promise<{ id: string }> {
-    const { data, error } = await db.rpc("submit_membership_request", { request: input });
+/**
+ * Records a request and, if the box was ticked, its image consent. Throws if the database refuses it.
+ *
+ * @param id if a request already has this id, nothing is recorded: the visitor has sent the same form twice
+ */
+export async function createMembershipRequest(
+    db: Db,
+    input: MembershipRequestInput,
+    id?: string,
+): Promise<{ id: string }> {
+    const { data, error } = await db.rpc("submit_membership_request", { request: { ...input, id } });
     if (error) {
         throw databaseError("create a membership request", error);
     }

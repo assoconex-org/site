@@ -1,8 +1,9 @@
 import { Resend } from "resend";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import type { NotificationRequest } from "@/lib/data/membership-requests";
-import { isMinor } from "@/lib/membership/age";
+import { isMinor, todayInParis } from "@/lib/membership/age";
 import { MEMBER_STATUSES, PROFILES, type Option } from "@/lib/membership/options";
+import { wait } from "@/lib/wait";
 
 /** The email that tells the board about a new membership request. */
 
@@ -64,7 +65,7 @@ export function createLogSender(): SendEmail {
  */
 export function buildNotificationEmail(
     request: NotificationRequest,
-    today: Date = new Date(),
+    today: Date = todayInParis(),
 ): { subject: string; text: string } {
     const name = `${request.first_name} ${request.last_name}`.replace(/\s+/g, " ");
     const createdAt = new Date(request.created_at);
@@ -83,24 +84,34 @@ export function buildNotificationEmail(
     return { subject: `Nouvelle demande d'adhésion : ${name}`, text };
 }
 
-/** Tells the board about a request. Never throws: returns false once every attempt has failed. */
+/** The pauses between the attempts: long enough for a rate limit or a short failure to pass. */
+const RETRY_DELAYS_MS = [1000, 4000];
+
+/**
+ * Tells the board about a request. Never throws: returns false once every attempt has failed.
+ *
+ * @param waitFn replaced in tests, to run without the pauses
+ */
 export async function notifyWithRetry(
     send: SendEmail,
     request: NotificationRequest,
-    attempts = 3,
+    waitFn: typeof wait = wait,
 ): Promise<boolean> {
     const message: EmailMessage = {
         ...buildNotificationEmail(request),
         idempotencyKey: `membership-request/${request.id}`,
     };
-    for (let attempt = 1; attempt <= attempts; attempt++) {
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+        if (attempt > 0) {
+            await waitFn(RETRY_DELAYS_MS[attempt - 1]);
+        }
         try {
             const { ok } = await send(message);
             if (ok) {
                 return true;
             }
         } catch (error) {
-            console.error(`Attempt ${attempt} failed for ${message.idempotencyKey}:`, error);
+            console.error(`Attempt ${attempt + 1} failed for ${message.idempotencyKey}:`, error);
         }
     }
     return false;

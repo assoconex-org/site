@@ -41,7 +41,7 @@ const VALUES = [
     },
 ] as const;
 
-/** The about page: story, vision, values, team (text only in v0), then the call to join. */
+/** The about page: story, vision, values, team (text only for now), then the call to join. */
 export default function AboutPage() {
     return (
         <main id="main-content">

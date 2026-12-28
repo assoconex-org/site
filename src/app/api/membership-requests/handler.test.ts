@@ -65,6 +65,22 @@ describe("handleMembershipRequest", () => {
         expect(deps.notify).toHaveBeenCalledExactlyOnceWith("new-id");
     });
 
+    it("records under the id given by the form, so that sending twice records once", async () => {
+        const request_id = "11111111-1111-4111-8111-111111111111";
+        const deps = fakeDeps();
+        await handleMembershipRequest(postJson({ ...VALID_BODY, request_id }), deps);
+        expect(deps.createRequest).toHaveBeenCalledWith(expect.anything(), request_id);
+    });
+
+    it.each([["missing", undefined], ["not an id", "1; drop table"], ["not a text", 42]])(
+        "lets the database choose the id when it is %s", async (_case, request_id) => {
+            const deps = fakeDeps();
+            const response = await handleMembershipRequest(postJson({ ...VALID_BODY, request_id }), deps);
+            expect(response.status).toBe(201);
+            expect(deps.createRequest).toHaveBeenCalledWith(expect.anything(), undefined);
+        },
+    );
+
     it("stops at the rate limit, before any other check", async () => {
         const deps = fakeDeps({ rateLimit: async () => false });
         const response = await handleMembershipRequest(postJson(VALID_BODY), deps);

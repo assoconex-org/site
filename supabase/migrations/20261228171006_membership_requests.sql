@@ -108,6 +108,8 @@ grant update (notified_at) on public.membership_requests to service_role;
 
 -- `request` holds the fields of the form. The columns are listed one by one:
 -- `state`, `decided_at`, `notified_at`… are ignored, whatever was sent.
+-- `id` is optional. If a request already has it, nothing is recorded: the form was sent twice,
+-- because the first answer got lost on the way.
 create function public.submit_membership_request(request jsonb) returns uuid
 language plpgsql
 security invoker
@@ -116,25 +118,30 @@ as $$
 declare
     form public.membership_requests := jsonb_populate_record(null::public.membership_requests, request);
     form_parent_email text := request ->> 'parent_email';
-    -- Under 18 today, same rule as isMinor (src/lib/membership/age.ts).
-    is_minor boolean := form.birth_date > current_date - interval '18 years';
+    -- Under 18 today in France, same rule as isMinor (src/lib/membership/age.ts). The database is on UTC.
+    is_minor boolean := form.birth_date > (now() at time zone 'Europe/Paris')::date - interval '18 years';
     needs_parent boolean := is_minor and form.image_consent_requested;
     new_id uuid;
 begin
     insert into public.membership_requests (
-        first_name, last_name, email, city, birth_date, phone, social_links, work_link,
+        id, first_name, last_name, email, city, birth_date, phone, social_links, work_link,
         profile, artist_name, disciplines, disciplines_other,
         requested_status, help_areas, help_areas_other, availability,
         about, motivation, referral_source, referral_source_other, image_consent_requested
     ) values (
-        form.first_name, form.last_name, form.email, form.city, form.birth_date, form.phone,
+        coalesce(form.id, gen_random_uuid()), form.first_name, form.last_name, form.email, form.city, form.birth_date, form.phone,
         form.social_links, form.work_link,
         form.profile, form.artist_name, form.disciplines, form.disciplines_other,
         form.requested_status, form.help_areas, form.help_areas_other, form.availability,
         form.about, form.motivation, form.referral_source, form.referral_source_other,
         form.image_consent_requested
     )
+    on conflict (id) do nothing
     returning id into new_id;
+
+    if new_id is null then
+        return form.id;
+    end if;
 
     -- An error here undoes the insert above: the whole function is one transaction.
     if needs_parent <> (form_parent_email is not null) then

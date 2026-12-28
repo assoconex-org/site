@@ -1,14 +1,17 @@
 import type { NotificationRequest } from "@/lib/data/membership-requests";
 import { notifyWithRetry, type SendEmail } from "@/lib/email/notification";
+import type { wait } from "@/lib/wait";
 
 export type OutboxDeps = {
     listUnnotified: () => Promise<NotificationRequest[]>;
     markNotified: (id: string) => Promise<void>;
     send: SendEmail;
+    wait: typeof wait;
     now: Date;
     log: { error: (message: string) => void };
 };
 
+const PAUSE_MS = 500; // Resend refuses more than a few emails per second
 const LATE_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -18,10 +21,14 @@ const LATE_AFTER_MS = 24 * 60 * 60 * 1000;
  */
 export async function runOutbox(deps: OutboxDeps): Promise<{ sent: number; failed: number }> {
     const { listUnnotified, markNotified, send, now, log } = deps;
+    const requests = await listUnnotified();
     const result = { sent: 0, failed: 0 };
 
-    for (const request of await listUnnotified()) {
-        if (!(await notifyWithRetry(send, request))) {
+    for (const [index, request] of requests.entries()) {
+        if (index > 0) {
+            await deps.wait(PAUSE_MS);
+        }
+        if (!(await notifyWithRetry(send, request, deps.wait))) {
             result.failed++;
             if (now.getTime() - Date.parse(request.created_at) > LATE_AFTER_MS) {
                 log.error(`Request ${request.id}: the board has not been told after more than 24 hours`);

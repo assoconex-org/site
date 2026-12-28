@@ -1,7 +1,34 @@
-import { isMinor } from "./age";
+import { isMinor, todayInParis } from "./age";
 
 /** The fields where several boxes can be ticked: sent as lists. */
 const LIST_FIELDS = ["disciplines", "help_areas"];
+
+/** The questions that only appear with certain answers. */
+export type VisibleBlocks = {
+    minor: boolean;
+    artistName: boolean;
+    disciplinesOther: boolean;
+    activeMember: boolean;
+    helpAreasOther: boolean;
+    referralSourceOther: boolean;
+    /** The parent's email is shown to every minor, but only expected with the image rights. */
+    parentEmailExpected: boolean;
+};
+
+/** Which of these questions the answers of the form call for. */
+export function findVisibleBlocks(form: FormData, today: Date = todayInParis()): VisibleBlocks {
+    const minor = isMinor(String(form.get("birth_date") ?? ""), today);
+    const activeMember = form.get("requested_status") === "active_member";
+    return {
+        minor,
+        artistName: form.get("profile") === "artist",
+        disciplinesOther: form.getAll("disciplines").includes("other"),
+        activeMember,
+        helpAreasOther: activeMember && form.getAll("help_areas").includes("other"),
+        referralSourceOther: form.get("referral_source") === "other",
+        parentEmailExpected: minor && form.has("image_consent_requested"),
+    };
+}
 
 /**
  * Turns the answers of the form into the request to send: ticked boxes become lists,
@@ -9,7 +36,7 @@ const LIST_FIELDS = ["disciplines", "help_areas"];
  * (help areas chosen before going back to "Membre Conex", for example).
  * Only sorts the answers: the rules are in schema.ts.
  */
-export function toRequestPayload(form: FormData, today: Date = new Date()): Record<string, unknown> {
+export function toRequestPayload(form: FormData, today: Date = todayInParis()): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
     for (const name of new Set(form.keys())) {
         const values = form.getAll(name).filter((value) => typeof value === "string" && value.trim() !== "");
@@ -19,16 +46,15 @@ export function toRequestPayload(form: FormData, today: Date = new Date()): Reco
     }
     payload.image_consent_requested = form.has("image_consent_requested");
 
-    const isActiveMember = form.get("requested_status") === "active_member";
-    const isMinorApplicant = isMinor(String(form.get("birth_date") ?? ""), today);
+    const blocks = findVisibleBlocks(form, today);
     const isExpected: Record<string, boolean> = {
-        artist_name: form.get("profile") === "artist",
-        disciplines_other: form.getAll("disciplines").includes("other"),
-        help_areas: isActiveMember,
-        help_areas_other: isActiveMember && form.getAll("help_areas").includes("other"),
-        availability: isActiveMember,
-        referral_source_other: form.get("referral_source") === "other",
-        parent_email: isMinorApplicant && payload.image_consent_requested === true,
+        artist_name: blocks.artistName,
+        disciplines_other: blocks.disciplinesOther,
+        help_areas: blocks.activeMember,
+        help_areas_other: blocks.helpAreasOther,
+        availability: blocks.activeMember,
+        referral_source_other: blocks.referralSourceOther,
+        parent_email: blocks.parentEmailExpected,
     };
     return Object.fromEntries(Object.entries(payload).filter(([name]) => isExpected[name] ?? true));
 }

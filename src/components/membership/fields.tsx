@@ -1,4 +1,4 @@
-import { createContext, useContext, type ChangeEvent, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { MEMBER_STATUSES, type Option } from "@/lib/membership/options";
 import type { FieldErrors } from "@/lib/membership/schema";
 
@@ -9,8 +9,6 @@ import type { FieldErrors } from "@/lib/membership/schema";
 
 /** The errors to show, by field name. Filled in by MembershipForm. */
 export const FieldErrorsContext = createContext<FieldErrors>({});
-
-type InputChangeHandler = (event: ChangeEvent<HTMLInputElement>) => void;
 
 /** What a field needs to show its error and its hint, and to announce them. */
 function useFieldMessages(name: string, hint?: string) {
@@ -44,13 +42,12 @@ type TextFieldProps = {
     /** For the "Précise…" fields: the label is read by screen readers but not shown (as in the mockup). */
     isLabelHidden?: boolean;
     className?: string;
-    onChange?: InputChangeHandler;
 };
 
 /** A labelled text input. The input's id is its name: there is one form per page. */
 export function TextField({
     name, label, type = "text", placeholder, autoComplete, hint,
-    isRequired = false, isFull = false, isLabelHidden = false, className, onChange,
+    isRequired = false, isFull = false, isLabelHidden = false, className,
 }: TextFieldProps) {
     const { messages, ariaProps } = useFieldMessages(name, hint);
     const classes = ["field", isFull && "full", className].filter(Boolean).join(" ");
@@ -58,8 +55,7 @@ export function TextField({
         <div className={classes}>
             {isLabelHidden ? null : <label htmlFor={name}>{label}{isRequired && " *"}</label>}
             <input id={name} name={name} type={type} placeholder={placeholder} autoComplete={autoComplete}
-                required={isRequired} aria-label={isLabelHidden ? label : undefined}
-                onChange={onChange} {...ariaProps} />
+                required={isRequired} aria-label={isLabelHidden ? label : undefined} {...ariaProps} />
             {messages}
         </div>
     );
@@ -93,7 +89,6 @@ type ChoiceGroupProps = {
     type: "radio" | "checkbox";
     options: readonly Option[];
     isRequired?: boolean;
-    onChange?: InputChangeHandler;
     /** What depends on this question, shown under the choices. */
     children?: ReactNode;
 };
@@ -103,7 +98,7 @@ type ChoiceGroupProps = {
  * still reachable with the keyboard) followed by its label.
  */
 export function ChoiceGroup({
-    name, title, type, options, isRequired = false, onChange, children,
+    name, title, type, options, isRequired = false, children,
 }: ChoiceGroupProps) {
     return (
         <Question name={name} title={title} type={type} isRequired={isRequired}
@@ -114,7 +109,7 @@ export function ChoiceGroup({
                         return (
                             <span key={option.value}>
                                 <input type={type} id={id} name={name} value={option.value}
-                                    required={isRequired} onChange={onChange} />
+                                    required={isRequired} />
                                 <label htmlFor={id}>{option.label}</label>
                             </span>
                         );
@@ -127,7 +122,7 @@ export function ChoiceGroup({
 }
 
 /** The two member statuses, as large cards that each show a one-line explanation. */
-export function StatusGroup({ onChange }: { onChange: InputChangeHandler }) {
+export function StatusGroup() {
     const name = "requested_status";
     return (
         <Question name={name} title="Ton statut de membre" type="radio" isRequired
@@ -137,8 +132,7 @@ export function StatusGroup({ onChange }: { onChange: InputChangeHandler }) {
                         const id = `${name}-${option.value}`;
                         return (
                             <span key={option.value}>
-                                <input type="radio" id={id} name={name} value={option.value} required
-                                    onChange={onChange} />
+                                <input type="radio" id={id} name={name} value={option.value} required />
                                 <label htmlFor={id}>
                                     <strong>{option.label}</strong>
                                     <span className="status-hint">{option.hint}</span>

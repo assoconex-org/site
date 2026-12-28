@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
     ...nextTs,
     {
         rules: {
-            // v0: the mockup photos are already small (under 70 KB each) and next/image would need
+            // The mockup photos are already small (under 70 KB each) and next/image would need
             // Cloudflare's image service to resize them. To revisit when the HD photos arrive (see DECISIONS.md).
             "@next/next/no-img-element": "off",
         },
@@ -22,6 +22,9 @@ const eslintConfig = defineConfig([
         // Cloudflare build output and generated types
         ".open-next/**",
         ".wrangler/**",
+        // Left by the browser tests
+        "test-results/**",
+        "playwright-report/**",
         "cloudflare-env.d.ts",
         // Generated from the database (npm run db:types)
         "src/lib/data/database.types.ts",

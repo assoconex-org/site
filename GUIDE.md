@@ -196,9 +196,10 @@ Le chemin d'une demande : formulaire → `POST /api/membership-requests` → bas
 | `src/app/api/membership-requests/route.ts` | L'adresse elle-même : branche les vrais services sur `handler.ts` | `ctx.waitUntil` : le mail part après la réponse, la personne n'attend pas. |
 | `src/lib/data/` : `supabase.ts`, `membership-requests.ts` | Le seul endroit qui parle à la base | Les erreurs ne gardent que le code et le message : le détail de Postgres peut contenir des données personnelles. |
 | `src/lib/email/notification.ts` | Écrit le mail et l'envoie, avec un nouvel essai | `EMAIL_TRANSPORT` vaut `log` (écrit dans la console) ou `resend` (envoie). Chaque demande a une clé : même renvoyé, le mail n'arrive qu'une fois. |
-| `src/lib/security/turnstile.ts` | Demande à Cloudflare si le jeton anti-robot est bon | En cas de doute ou de panne, c'est non. |
+| `src/lib/security/turnstile.ts` | Demande à Cloudflare si le jeton anti-robot est bon | En cas de doute ou de panne, c'est non, et les logs disent pourquoi (une clé fausse refuserait tout le monde en silence). |
 | `src/lib/outbox/run-outbox.ts` | Renvoie les mails qui ne sont pas partis | Une alerte dans les logs si le bureau n'est toujours pas prévenu après 24 h. |
 | `custom-worker.ts` | Le point d'entrée sur Cloudflare : le site d'OpenNext, plus `scheduled`, lancé chaque heure | Cette lecture régulière empêche aussi Supabase de se mettre en pause. L'essayer : `npm run preview`, puis `curl http://localhost:8787/cdn-cgi/local/scheduled`. |
+| `src/lib/wait.ts` | Une pause de tant de millisecondes | Entre deux essais d'envoi, et entre deux mails. |
 | `src/env.d.ts` | Les types des secrets et réglages donnés par Cloudflare | À compléter avec `wrangler.jsonc` et `.dev.vars.example`. |
 
 Les tests `*.test.ts` tournent sans rien d'autre (`npm test`). `membership-requests.int.test.ts` parle à la vraie base locale : `npm run test:int`.
@@ -209,12 +210,12 @@ Les tests `*.test.ts` tournent sans rien d'autre (`npm test`). `membership-reque
 
 | Fichier | Ce qu'il fait | Ce que tu peux en retenir |
 |---|---|---|
-| `MembershipForm.tsx` | Vérifie, envoie, affiche les erreurs ou « Demande reçue » | Après un échec, les réponses restent et le focus va sur le premier champ à corriger. |
-| `MembershipQuestions.tsx` | Les questions, dans l'ordre de la page | Le `name` de chaque champ est la colonne de la base. Il ne retient que les réponses qui font apparaître un autre bloc ; le navigateur garde le reste. |
+| `MembershipForm.tsx` | Vérifie, envoie, affiche les erreurs ou « Demande reçue » | Après un échec, les réponses restent et le focus va sur le premier champ à corriger. Le bouton est désactivé tant que la page n'est pas prête : sinon, le navigateur enverrait lui-même les réponses dans l'adresse de la page. |
+| `MembershipQuestions.tsx` | Les questions, dans l'ordre de la page | Le `name` de chaque champ est la colonne de la base. C'est le navigateur qui garde les réponses ; `MembershipForm` les relit pour savoir quels blocs montrer. |
 | `fields.tsx` | Les briques : champ texte, zone de texte, choix en pastilles, cartes de statut | Chaque brique trouve son erreur toute seule grâce à un **contexte** React (`FieldErrorsContext`) et la relie au champ pour les lecteurs d'écran. |
 | `send-request.ts` | L'appel à l'API, et la phrase à afficher selon la réponse | |
-| `useTurnstile.ts` | L'anti-robot de Cloudflare, invisible sauf en cas de doute | Un jeton ne sert qu'une fois : on en redemande un après un échec. |
-| `src/lib/membership/payload.ts` | Transforme le formulaire en demande : listes, champs vides et blocs cachés retirés | |
+| `useTurnstile.ts` | L'anti-robot de Cloudflare, invisible sauf en cas de doute | Un jeton ne sert qu'une fois : on en redemande un après un échec. Si le script n'a pas pu se charger, l'envoi suivant réessaie. |
+| `src/lib/membership/payload.ts` | Dit quels blocs montrer selon les réponses, et transforme le formulaire en demande | Les mêmes conditions servent à montrer un bloc et à retirer ses réponses quand il est caché : elles ne peuvent pas se contredire. |
 
 `.env.development` et `.env.production` contiennent la clé **publique** de l'anti-robot (clé de test en local). Ce sont les seuls `.env` dans le dépôt.
 

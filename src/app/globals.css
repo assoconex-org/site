@@ -238,6 +238,8 @@ fieldset { border: none; }
 .group > .field-error { margin-top: var(--s1); }
 .send-error { margin-top: var(--s3); }
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-bottom-color: var(--error); box-shadow: 0 1.5px 0 var(--error); }
+/* The colour already says "error": the focus needs a sign of its own */
+.field input[aria-invalid="true"]:focus, .field textarea[aria-invalid="true"]:focus { outline: 2px solid var(--ink); outline-offset: 4px; }
 .thanks { animation: appear .4s ease-out; }
 .thanks .t-subtitle { margin: var(--s2) 0; }
 .thanks p + p { margin-top: var(--s3); }

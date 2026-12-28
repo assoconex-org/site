@@ -25,7 +25,7 @@ export async function POST(request: Request): Promise<Response> {
         // No address: only on a developer's computer, Cloudflare always gives one.
         rateLimit: async (ip) => ip === null || (await env.MEMBERSHIP_RATE_LIMITER.limit({ key: ip })).success,
         verifyTurnstile: (token, ip) => verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, ip),
-        createRequest: (input) => createMembershipRequest(db, input),
+        createRequest: (input, id) => createMembershipRequest(db, input, id),
         // Goes on after the answer: a slow email service must not keep the visitor waiting.
         notify: async (id) =>
             ctx.waitUntil(tellBoard(id).catch((error) => console.error(`Request ${id}: board not told:`, error))),

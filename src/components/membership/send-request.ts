@@ -14,13 +14,21 @@ const MESSAGES: Record<number, string> = {
     429: "Trop d'envois d'un coup, réessaie dans une minute.",
 };
 
-/** Sends a checked request to the API and says, in words for the visitor, how it went. Never throws. */
-export async function sendRequest(request: MembershipRequestInput, turnstileToken: string): Promise<SendResult> {
+/**
+ * Sends a checked request to the API and says, in words for the visitor, how it went. Never throws.
+ *
+ * @param requestId the same when the same answers are sent again: they are then recorded only once
+ */
+export async function sendRequest(
+    request: MembershipRequestInput,
+    requestId: string,
+    turnstileToken: string,
+): Promise<SendResult> {
     try {
         const response = await fetch("/api/membership-requests", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ ...request, turnstile_token: turnstileToken }),
+            body: JSON.stringify({ ...request, request_id: requestId, turnstile_token: turnstileToken }),
         });
         if (response.ok) {
             return { status: "sent" };

@@ -25,6 +25,7 @@ Versions : chaque mise en ligne prend un numéro. **0.1** = la v0 (les pages, fo
 
 ### Corrigé
 - Faille de gravité moyenne dans `terser` (dépendance indirecte) : version corrigée imposée par `overrides` (28/12).
+- Trouvé par la revue de code, avant la mise en ligne (28/12) : réponses perdues en ouvrant « Données personnelles », envoi impossible après une coupure de réseau, demande enregistrée deux fois si la réponse se perd, erreur sans message sur un champ caché, jour des 18 ans calculé à l'heure du serveur.
 - L'icône du calendrier et la case à cocher du formulaire étaient dessinées pour un fond sombre (28/12).
 - Avec un texte agrandi à 200 % sur téléphone, les titres et les étapes débordaient de l'écran (28/12).
 - Liens du pied de page plus faciles à toucher sur téléphone (28/12).

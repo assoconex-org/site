@@ -164,3 +164,10 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** : `X-Robots-Tag: noindex` partout sauf sur assoconex.fr (`next.config.ts`).
 - **Écarté** : un réglage à changer à la main le jour du lancement, facile à oublier dans un sens comme dans l'autre.
 - **Inconvénient accepté** : l'adresse officielle est écrite dans `next.config.ts`.
+
+## 2026-12-28 — L'identifiant de la demande est choisi par le navigateur
+
+- **Contexte** : si la connexion coupe juste après l'enregistrement, la personne voit « Réessaie » et sa demande serait enregistrée deux fois.
+- **Choix** : le navigateur donne un identifiant à ses réponses. Les mêmes réponses renvoyées gardent le même, et la base n'enregistre rien si elle le connaît déjà. Des réponses corrigées en reçoivent un nouveau.
+- **Écarté** : repérer les doublons par e-mail : une famille peut partager une adresse, et la personne qui se corrige serait bloquée.
+- **Inconvénient accepté** : quelqu'un qui corrige puis renvoie après une coupure peut apparaître deux fois ; le bureau garde la dernière.

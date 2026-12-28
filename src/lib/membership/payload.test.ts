@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toRequestPayload } from "./payload";
+import { findVisibleBlocks, toRequestPayload } from "./payload";
 import { parseMembershipRequest } from "./schema";
 
 const TODAY = new Date(2026, 11, 15);
@@ -79,5 +79,17 @@ describe("toRequestPayload", () => {
             ["availability", "both"], PARENT_EMAIL,
         );
         expect(parseMembershipRequest(toRequestPayload(form, TODAY), TODAY)).toMatchObject({ success: true });
+    });
+});
+
+describe("findVisibleBlocks", () => {
+    it("shows no extra block on an empty form", () => {
+        expect(Object.values(findVisibleBlocks(answers(), TODAY))).not.toContain(true);
+    });
+
+    it("follows the answers", () => {
+        const form = answers(MINOR, ["profile", "artist"], ["requested_status", "active_member"],
+            ["disciplines", "other"], ["help_areas", "other"], ["referral_source", "other"], CONSENT);
+        expect(Object.values(findVisibleBlocks(form, TODAY))).not.toContain(false);
     });
 });

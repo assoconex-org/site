@@ -86,7 +86,10 @@ export default function PrivacyPage() {
                                 <strong>Resend</strong> nous prévient par e-mail de chaque nouvelle demande, avec
                                 quelques infos comme ton nom et ta ville.
                             </li>
-                            <li><strong>Google</strong> (Gmail) reçoit cet e-mail.</li>
+                            <li>
+                                <strong>Google</strong> reçoit cet e-mail (Gmail) et garde une copie de sauvegarde des
+                                demandes, remplacée chaque mois (Drive), que seuls les fondateurs peuvent ouvrir.
+                            </li>
                             <li>
                                 <strong>Cloudflare</strong> héberge le site et vérifie que le formulaire n&apos;est pas
                                 rempli par un robot. Il utilise pour ça ton adresse IP et des infos techniques sur ton

@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { useState, type ChangeEvent } from "react";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { isMinor } from "@/lib/membership/age";
 import { AVAILABILITIES, DISCIPLINES, HELP_AREAS, PROFILES, REFERRAL_SOURCES } from "@/lib/membership/options";
+import type { VisibleBlocks } from "@/lib/membership/payload";
 import { ROUTES } from "@/lib/routes";
 import { ChoiceGroup, StatusGroup, TextAreaField, TextField } from "./fields";
 
@@ -15,18 +14,9 @@ const ABOUT_HINT =
 /**
  * The questions of the membership form, in the order of the page.
  * Field `name`s are the columns of the membership_requests table.
- * It only remembers the answers that make other questions appear (age, profile, status, "Autre"):
- * the browser keeps the rest, and MembershipForm reads everything on sending.
+ * The browser keeps the answers; MembershipForm reads them to check, to send, and to choose what to show.
  */
-export default function MembershipQuestions() {
-    const [birthDate, setBirthDate] = useState("");
-    const [profile, setProfile] = useState("");
-    const [status, setStatus] = useState("");
-    const [isDisciplineOtherChecked, setIsDisciplineOtherChecked] = useState(false);
-    const [isHelpAreaOtherChecked, setIsHelpAreaOtherChecked] = useState(false);
-    const [referralSource, setReferralSource] = useState("");
-    const [isImageConsentChecked, setIsImageConsentChecked] = useState(false);
-
+export default function MembershipQuestions({ visibleBlocks }: { visibleBlocks: VisibleBlocks | null }) {
     return (
         <>
             <h2 className="t-subtitle">Ta demande</h2>
@@ -39,7 +29,7 @@ export default function MembershipQuestions() {
                 <TextField name="last_name" label="Nom" isRequired placeholder="Ton nom"
                     autoComplete="family-name" />
                 <TextField name="birth_date" label="Date de naissance" type="date" isRequired
-                    autoComplete="bday" onChange={(event) => setBirthDate(event.target.value)} />
+                    autoComplete="bday" />
                 <TextField name="city" label="Ville" isRequired placeholder="Lille, Roubaix, Croix…"
                     autoComplete="address-level2" />
                 <TextField name="email" label="E-mail" type="email" isRequired placeholder="toi@exemple.fr"
@@ -48,7 +38,7 @@ export default function MembershipQuestions() {
                 <TextField name="social_links" label="Tes réseaux" placeholder="@ton_insta, TikTok…" isFull />
             </div>
 
-            {isMinor(birthDate) && (
+            {visibleBlocks?.minor && (
                 <div className="conditional minor">
                     <div className="group-title">Tu as moins de 18 ans</div>
                     <p className="hint">
@@ -59,23 +49,21 @@ export default function MembershipQuestions() {
                     <div className="field-grid">
                         <TextField name="parent_email" label="E-mail d'un parent ou représentant légal"
                             type="email" placeholder="parent@exemple.fr" isFull
-                            isRequired={isImageConsentChecked}
+                            isRequired={visibleBlocks.parentEmailExpected}
                             hint="Obligatoire seulement si tu coches le droit à l'image, plus bas." />
                     </div>
                 </div>
             )}
 
-            <ChoiceGroup name="profile" title="Tu es…" type="radio" options={PROFILES} isRequired
-                onChange={(event) => setProfile(event.target.value)}>
-                {profile === "artist" && (
+            <ChoiceGroup name="profile" title="Tu es…" type="radio" options={PROFILES} isRequired>
+                {visibleBlocks?.artistName && (
                     <TextField name="artist_name" label="Ton nom d'artiste" className="conditional"
                         placeholder="Ton blase, ton nom de scène, de groupe…" />
                 )}
             </ChoiceGroup>
 
-            <ChoiceGroup name="disciplines" title="Ton domaine" type="checkbox" options={DISCIPLINES}
-                onChange={(event) => onOtherToggle(event, setIsDisciplineOtherChecked)}>
-                {isDisciplineOtherChecked && (
+            <ChoiceGroup name="disciplines" title="Ton domaine" type="checkbox" options={DISCIPLINES}>
+                {visibleBlocks?.disciplinesOther && (
                     <TextField name="disciplines_other" label="Précise ton domaine" isLabelHidden
                         className="conditional" placeholder="Précise ton domaine" />
                 )}
@@ -84,14 +72,13 @@ export default function MembershipQuestions() {
                     hint="Pas tes réseaux&nbsp;: un lien pour découvrir ce que tu fais." />
             </ChoiceGroup>
 
-            <StatusGroup onChange={(event) => setStatus(event.target.value)} />
+            <StatusGroup />
 
-            {status === "active_member" && (
+            {visibleBlocks?.activeMember && (
                 <div className="conditional">
                     <ChoiceGroup name="help_areas" title="Où tu pourrais donner un coup de main" type="checkbox"
-                        options={HELP_AREAS}
-                        onChange={(event) => onOtherToggle(event, setIsHelpAreaOtherChecked)}>
-                        {isHelpAreaOtherChecked && (
+                        options={HELP_AREAS}>
+                        {visibleBlocks?.helpAreasOther && (
                             <TextField name="help_areas_other" label="Précise où tu pourrais aider" isLabelHidden
                                 className="conditional" placeholder="Précise où tu pourrais aider" />
                         )}
@@ -109,8 +96,8 @@ export default function MembershipQuestions() {
             </div>
 
             <ChoiceGroup name="referral_source" title={"Comment tu nous as connus\u00a0?"} type="radio"
-                options={REFERRAL_SOURCES} onChange={(event) => setReferralSource(event.target.value)}>
-                {referralSource === "other" && (
+                options={REFERRAL_SOURCES}>
+                {visibleBlocks?.referralSourceOther && (
                     <TextField name="referral_source_other" label="Dis-nous comment" isLabelHidden
                         className="conditional" placeholder="Dis-nous comment" />
                 )}
@@ -119,8 +106,7 @@ export default function MembershipQuestions() {
             <fieldset className="group">
                 <legend className="group-title">Droit à l&apos;image</legend>
                 <label className="consent">
-                    <input type="checkbox" name="image_consent_requested" value="true"
-                        onChange={(event) => setIsImageConsentChecked(event.target.checked)} />
+                    <input type="checkbox" name="image_consent_requested" value="true" />
                     <span>
                         J&apos;accepte d&apos;apparaître sur les photos et vidéos de Conex. Nous t&apos;enverrons
                         par e-mail un document à signer.
@@ -133,15 +119,10 @@ export default function MembershipQuestions() {
                 Tes infos servent uniquement à étudier ta demande et à te recontacter. Seuls les fondateurs de
                 Conex y ont accès. Nous les gardons tant que tu es membre, puis 3 ans. Tu peux les consulter, les
                 corriger ou les faire supprimer à tout moment en écrivant à {CONTACT_EMAIL}. Plus de
-                détails&nbsp;: <Link href={ROUTES.privacy}>Données personnelles</Link>.
+                détails&nbsp;: <Link href={ROUTES.privacy} target="_blank">
+                    Données personnelles<span className="visually-hidden"> (nouvel onglet)</span>
+                </Link>.
             </p>
         </>
     );
-}
-
-/** Keeps an "Autre" checkbox's state in sync, so its "Précise…" field shows. */
-function onOtherToggle(event: ChangeEvent<HTMLInputElement>, setIsOtherChecked: (isChecked: boolean) => void) {
-    if (event.target.value === "other") {
-        setIsOtherChecked(event.target.checked);
-    }
 }
