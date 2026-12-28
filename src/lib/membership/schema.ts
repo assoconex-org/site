@@ -16,6 +16,9 @@ import {
  * Field names are the columns of the database, see site/projet/modele-donnees.md.
  */
 
+// Without this, Zod tries to generate code to go faster, which our security policy forbids (next.config.ts).
+z.config({ jitless: true });
+
 const MAX_LENGTH = {
     name: 100,
     email: 254,

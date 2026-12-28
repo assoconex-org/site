@@ -51,6 +51,44 @@ test("an adult artist joins, without image rights", async ({ page }) => {
     await expect(page.locator("form")).toHaveCount(0);
 });
 
+test("the whole form can be filled in and sent with the keyboard", async ({ page, isMobile }) => {
+    test.skip(isMobile, "phones have no Tab key");
+    const { keyboard } = page;
+    /** Moves to the next field with Tab, and checks that it is the expected one. */
+    const tabTo = async (id: string) => {
+        await keyboard.press("Tab");
+        await expect(page.locator(`[id="${id}"]`)).toBeFocused();
+    };
+
+    await page.getByLabel("Prénom *").focus();
+    await keyboard.type("Essai");
+    await tabTo("last_name");
+    await keyboard.type("Clavier");
+    await tabTo("birth_date");
+    await page.getByLabel("Date de naissance *").fill(bornYearsAgo(30)); // typed differently by each browser
+    await page.getByLabel("Ville *").focus();
+    await keyboard.type("Lille");
+    await tabTo("email");
+    await keyboard.type("clavier@example.com");
+    await tabTo("phone");
+    await tabTo("social_links");
+    await tabTo("profile-artist");
+    await keyboard.press("ArrowRight");
+    await expect(page.locator("#profile-motivated")).toBeChecked();
+    await tabTo("disciplines-music");
+    await keyboard.press("Space");
+    await expect(page.locator("#disciplines-music")).toBeChecked();
+    await page.locator("#work_link").focus();
+    await tabTo("requested_status-conex_member");
+    await keyboard.press("Space");
+    await tabTo("about");
+    await keyboard.type("Sans souris.");
+    await tabTo("motivation");
+    await submitButton(page).focus();
+    await keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: THANKS })).toBeFocused();
+});
+
 test("an active member says where and when to help", async ({ page }) => {
     await fillRequiredFields(page);
     await expect(page.getByText("Tes disponibilités")).toBeHidden();

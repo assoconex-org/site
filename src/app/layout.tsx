@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter_Tight, Outfit, Pinyon_Script } from "next/font/google";
 import SiteFooter from "@/components/SiteFooter";
 import SiteNav from "@/components/SiteNav";
+import { SITE_URL } from "@/lib/routes";
 import "./globals.css";
 
 // Fonts are downloaded at build time and served by the site (no request to Google).
@@ -11,11 +12,10 @@ const bodyFont = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 const scriptFont = Pinyon_Script({ weight: "400", subsets: ["latin"], variable: "--font-pinyon" });
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: { template: "%s · Conex", default: "Conex · Here to connect." },
     description:
         "Conex est une association culturelle lilloise qui fait se rencontrer les artistes, les disciplines et les publics.",
-    // v0 is on a preview URL: remove at the v1 launch on assoconex.fr
-    robots: { index: false, follow: false },
 };
 
 /**

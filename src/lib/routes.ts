@@ -1,3 +1,6 @@
+/** The official address. Written in the shared links and the sitemap, wherever the site runs. */
+export const SITE_URL = "https://assoconex.fr";
+
 /**
  * The site's page addresses, written once.
  * Every link uses these constants: renaming a page is a one-line change.

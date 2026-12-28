@@ -21,6 +21,7 @@ const eslintConfig = defineConfig([
         "next-env.d.ts",
         // Cloudflare build output and generated types
         ".open-next/**",
+        ".wrangler/**",
         "cloudflare-env.d.ts",
         // Generated from the database (npm run db:types)
         "src/lib/data/database.types.ts",
