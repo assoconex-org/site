@@ -5,7 +5,8 @@
 {
     "$schema": "node_modules/wrangler/config-schema.json",
     "name": "conex-site",
-    "main": ".open-next/worker.js",
+    // The OpenNext worker plus the hourly job
+    "main": "custom-worker.ts",
     "compatibility_date": "2026-12-01",
     "compatibility_flags": [
         // Node.js APIs, required by Next.js
@@ -24,6 +25,10 @@
             "service": "conex-site"
         }
     ],
+    "triggers": {
+        // Every hour: sends again the emails that did not leave. Never runs in the previews.
+        "crons": ["0 * * * *"]
+    },
     "vars": {
         // Emails really leave ("log" in .dev.vars and in the previews: written in the console instead)
         "EMAIL_TRANSPORT": "resend"
