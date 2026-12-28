@@ -11,6 +11,11 @@ Versions : chaque mise en ligne prend un numéro. **0.1** = la v0 (les pages, fo
 - CI (`.github/workflows/ci.yml`) : lint, build et tests à chaque pull request et sur `main`.
 - `npm run ship` (`scripts/ship.sh`) : envoie la branche, ouvre la pull request, attend la CI, puis fusionne (ou attend l'approbation d'un responsable du site).
 - `GUIDE.md` : travailler en pull requests, la CI, les règles sur `main`, l'équipe « Responsables du site ».
+- Règles du formulaire d'adhésion (`lib/membership/schema.ts`, Zod), avec 76 tests (28/12). Pas encore branchées au formulaire.
+- Base de données en local (Supabase, Docker) : tables `membership_requests` et `image_consents`, droits d'accès, fonction d'enregistrement, 60 tests pgTAP lancés par la CI (28/12). Pas encore envoyée en ligne.
+
+### Corrigé
+- Faille de gravité moyenne dans `terser` (dépendance indirecte) : version corrigée imposée par `overrides` (28/12).
 
 ## [0.1] — 2026-12-15
 

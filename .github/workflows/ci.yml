@@ -44,3 +44,28 @@ jobs:
 
       - name: Unit tests (Vitest, single run)
         run: npm test -- --run
+
+  # The same database as on a developer's computer: empty, built from the migrations, thrown away at the end.
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js 24 (npm cache keyed on package-lock.json)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Includes the Supabase CLI, in the same version as on our computers.
+      - name: Install the exact dependencies of package-lock.json
+        run: npm ci
+
+      - name: Start Postgres and apply the migrations
+        run: npx supabase db start
+
+      - name: Access rules and constraints (pgTAP)
+        run: npm run test:db
