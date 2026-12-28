@@ -64,8 +64,12 @@ jobs:
       - name: Install the exact dependencies of package-lock.json
         run: npm ci
 
-      - name: Start Postgres and apply the migrations
-        run: npx supabase db start
+      # The database and its API, without the screens used on a developer's computer.
+      - name: Start Supabase and apply the migrations
+        run: npx supabase start --exclude studio,postgres-meta
 
       - name: Access rules and constraints (pgTAP)
         run: npm run test:db
+
+      - name: Data layer against the real API (Vitest)
+        run: npm run test:int

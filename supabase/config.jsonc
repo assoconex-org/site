@@ -186,9 +186,9 @@
     }
   },
 
-  // Conex: not used by the site, off to save disk space and memory.
+  // Conex: no accounts yet, but the CLI only gives the local API keys when this is on.
   "auth": {
-    "enabled": false,
+    "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
     "site_url": "http://127.0.0.1:3000",

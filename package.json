@@ -14,10 +14,12 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "ship": "bash scripts/ship.sh",
     "test:db": "supabase test db",
-    "db:types": "supabase gen types typescript > database.types.tmp && mv database.types.tmp src/lib/data/database.types.ts"
+    "db:types": "supabase gen types typescript > database.types.tmp && mv database.types.tmp src/lib/data/database.types.ts",
+    "test:int": "vitest --run --config vitest.int.config.mts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
