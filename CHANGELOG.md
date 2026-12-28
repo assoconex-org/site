@@ -11,11 +11,21 @@ Versions : chaque mise en ligne prend un numéro. **0.1** = la v0 (les pages, fo
 - CI (`.github/workflows/ci.yml`) : lint, build et tests à chaque pull request et sur `main`.
 - `npm run ship` (`scripts/ship.sh`) : envoie la branche, ouvre la pull request, attend la CI, puis fusionne (ou attend l'approbation d'un responsable du site).
 - `GUIDE.md` : travailler en pull requests, la CI, les règles sur `main`, l'équipe « Responsables du site ».
-- Règles du formulaire d'adhésion (`lib/membership/schema.ts`, Zod), avec 76 tests (28/12). Pas encore branchées au formulaire.
+- Règles du formulaire d'adhésion (`lib/membership/schema.ts`, Zod), avec 76 tests (28/12).
 - Base de données en local (Supabase, Docker) : tables `membership_requests` et `image_consents`, droits d'accès, fonction d'enregistrement, 60 tests pgTAP lancés par la CI (28/12). Pas encore envoyée en ligne.
+- Le formulaire d'adhésion envoie les demandes : `POST /api/membership-requests`, anti-robot Turnstile, 5 envois par minute et par personne au plus, messages sous les champs dès qu'on les quitte (28/12).
+- Mail au bureau à chaque demande (Resend), renvoyé dans l'heure s'il n'est pas parti (28/12).
+- Pages « Mentions légales » et « Données personnelles », liées depuis le pied de page et le formulaire (28/12). Textes à relire par le bureau ; le téléphone de l'asso manque.
+- Image affichée quand on partage un lien, `robots.txt` et plan du site (28/12).
+- Politique de sécurité du contenu (CSP) (28/12).
+- Tests dans de vrais navigateurs, ordinateur et iPhone, avec contrôle d'accessibilité, lancés par la CI (28/12).
+
+### Modifié
+- L'indexation dépend de l'adresse : seul assoconex.fr peut sortir dans les moteurs de recherche (28/12).
 
 ### Corrigé
 - Faille de gravité moyenne dans `terser` (dépendance indirecte) : version corrigée imposée par `overrides` (28/12).
+- L'icône du calendrier et la case à cocher du formulaire étaient dessinées pour un fond sombre (28/12).
 
 ## [0.1] — 2026-12-15
 

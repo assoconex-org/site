@@ -129,3 +129,38 @@ Les choix faits avant le code (stack Next.js + Supabase + Cloudflare, `lib/data/
 - **Choix** (Manu) : une équipe GitHub « Responsables du site » (droits admin sur le dépôt `site` seulement), et une seconde règle « Review for non-maintainers » qui exige une approbation, avec une exception pour cette équipe (par pull request seulement). La règle « Protect main » (pull request et CI verte) reste sans exception, responsables compris.
 - **Écarté** : rendre les futurs responsables propriétaires (Owner) de l'organisation, rôle qui donne tous les pouvoirs sur l'organisation entière ; une simple règle orale « Jacques ouvre, Manu fusionne », non imposée par GitHub.
 - **Inconvénient accepté** : deux règles à comprendre au lieu d'une ; ajouter un responsable se fait dans l'équipe, pas dans les règles.
+
+## 2026-12-28 — La logique de l'API reçoit ses outils en paramètre
+
+- **Contexte** : l'API parle à la base, à Turnstile et à Resend. La tester avec les vrais services serait lent et fragile.
+- **Choix** : `handler.ts` contient toute la logique et reçoit ses outils en paramètre ; `route.ts` y branche les vrais. Même principe pour la tâche de chaque heure (`run-outbox.ts`, `custom-worker.ts`).
+- **Écarté** : remplacer des modules entiers dans les tests (`vi.mock`), qui lie les tests aux chemins des fichiers.
+- **Inconvénient accepté** : un petit fichier de branchement en plus à chaque fois.
+
+## 2026-12-28 — Le mail part après la réponse, et une tâche rattrape les échecs
+
+- **Contexte** : si Resend est lent ou en panne, la personne ne doit ni attendre ni perdre sa demande.
+- **Choix** : la demande est enregistrée, la réponse part, puis le mail (`waitUntil`). `notified_at` reste vide tant qu'il n'est pas parti ; la tâche de chaque heure renvoie ceux qui manquent. La clé d'idempotence de Resend évite les doublons.
+- **Écarté** : une file d'attente Cloudflare (Queues), de trop pour quelques demandes par semaine.
+- **Inconvénient accepté** : en cas de panne, le bureau est prévenu avec une heure de retard au plus après le retour du service.
+
+## 2026-12-28 — `EMAIL_TRANSPORT` : `log` ou `resend`
+
+- **Contexte** : les essais ne doivent pas écrire au bureau.
+- **Choix** : un réglage par environnement. `log` écrit le mail dans la console (ordinateur, aperçus), `resend` l'envoie. Un réglage absent ou incomplet est une erreur, pas un silence.
+- **Écarté** : deviner d'après la présence de la clé Resend : une clé oubliée en production passerait inaperçue.
+- **Inconvénient accepté** : une variable de plus à renseigner.
+
+## 2026-12-28 — CSP sans nonce, avec `'unsafe-inline'` pour les scripts
+
+- **Contexte** : Next.js écrit de petits scripts dans chaque page. Pour les autoriser un par un, il faut un code unique par visite (nonce), donc reconstruire chaque page à chaque visite (doc de Next, « Content Security Policy »).
+- **Choix** : autoriser les scripts écrits dans la page et garder des pages construites d'avance. Tout le reste est fermé : aucun script d'un autre site, sauf l'anti-robot de Cloudflare.
+- **Écarté** : le nonce, qui rend le site plus lent pour un risque faible : aucune page n'affiche ce que les visiteurs écrivent.
+- **Inconvénient accepté** : si une faille permettait d'écrire dans une page, la CSP ne bloquerait pas un script écrit sur place. À revoir avec l'espace membre.
+
+## 2026-12-28 — L'indexation dépend de l'adresse
+
+- **Contexte** : le même code tourne sur l'adresse de test, les aperçus et assoconex.fr. Le plan prévoyait de retirer l'interdiction d'indexer au lancement.
+- **Choix** : `X-Robots-Tag: noindex` partout sauf sur assoconex.fr (`next.config.ts`).
+- **Écarté** : un réglage à changer à la main le jour du lancement, facile à oublier dans un sens comme dans l'autre.
+- **Inconvénient accepté** : l'adresse officielle est écrite dans `next.config.ts`.

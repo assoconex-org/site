@@ -24,7 +24,7 @@ export default function HomePage() {
             <header className="band with-panel hero">
                 <img className="panel" src="/img/rappeur.jpg"
                     alt="Un artiste rappe au micro pendant un événement Conex"
-                    width={554} height={660} />
+                    width={554} height={660} fetchPriority="high" />
                 <div className="grid">
                     <div className="script">Here to connect.</div>
                     <h1 className="t-display">

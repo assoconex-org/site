@@ -27,7 +27,7 @@ if ! gh pr view "$branch" --json state --jq '.state' 2>/dev/null | grep -q OPEN;
 fi
 
 # Wait for the CI on this pull request; stop here if it fails (nothing enters main).
-echo "ship: waiting for the CI (about 40 s)..."
+echo "ship: waiting for the CI (a few minutes)..."
 sleep 10
 if ! gh pr checks "$branch" --watch --fail-fast --interval 10; then
     echo "ship: the CI failed, nothing was merged. Fix it, commit, then run npm run ship again." >&2
