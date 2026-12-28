@@ -46,7 +46,7 @@ export default function MembershipPage() {
                 </div>
             </header>
 
-            <section className="band membership-types">
+            <section className="band">
                 <div className="grid">
                     <h2 className="t-title">Deux façons<br />d&apos;être membre</h2>
                     <p className="t-intro">L&apos;adhésion est gratuite, et nous étudions chaque demande avec soin.</p>

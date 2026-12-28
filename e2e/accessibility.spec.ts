@@ -36,3 +36,15 @@ test("the open mobile menu has no accessibility violation", async ({ page, isMob
     await page.getByRole("button", { name: /menu/i }).click();
     await expectNoViolation(page);
 });
+
+for (const path of ["/", "/qui-sommes-nous", "/adherer", "/donnees-personnelles"]) {
+    test(`${path} fits the screen with the text twice as large`, async ({ page }) => {
+        await page.goto(path);
+        await page.addStyleTag({ content: "html { font-size: 200% }" });
+        const overflow = () => page.evaluate(() => {
+            const { scrollWidth, clientWidth } = document.documentElement;
+            return scrollWidth - clientWidth;
+        });
+        await expect.poll(overflow).toBe(0);
+    });
+}

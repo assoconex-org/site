@@ -26,6 +26,8 @@ Versions : chaque mise en ligne prend un numéro. **0.1** = la v0 (les pages, fo
 ### Corrigé
 - Faille de gravité moyenne dans `terser` (dépendance indirecte) : version corrigée imposée par `overrides` (28/12).
 - L'icône du calendrier et la case à cocher du formulaire étaient dessinées pour un fond sombre (28/12).
+- Avec un texte agrandi à 200 % sur téléphone, les titres et les étapes débordaient de l'écran (28/12).
+- Liens du pied de page plus faciles à toucher sur téléphone (28/12).
 
 ## [0.1] — 2026-12-15
 
