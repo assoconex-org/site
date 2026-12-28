@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import type { NotificationRequest } from "@/lib/data/membership-requests";
 import { isMinor } from "@/lib/membership/age";
 import { MEMBER_STATUSES, PROFILES, type Option } from "@/lib/membership/options";
@@ -14,8 +15,28 @@ export type EmailMessage = {
 
 export type SendEmail = (message: EmailMessage) => Promise<{ ok: boolean }>;
 
+/** The domain checked by Resend; nobody reads this address. */
+const FROM = "Conex <site@notifications.assoconex.fr>";
+
 const PARIS_DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
 const PARIS_TIME = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short", timeZone: "Europe/Paris" });
+
+export type EmailSettings = {
+    /** "resend" sends for real, "log" writes in the console. */
+    EMAIL_TRANSPORT?: string;
+    RESEND_API_KEY?: string;
+};
+
+/** Picks the sender for this environment. Throws on incomplete settings, rather than losing emails silently. */
+export function createSendEmail({ EMAIL_TRANSPORT, RESEND_API_KEY }: EmailSettings): SendEmail {
+    if (EMAIL_TRANSPORT === "log") {
+        return createLogSender();
+    }
+    if (EMAIL_TRANSPORT === "resend" && RESEND_API_KEY) {
+        return createResendSender(RESEND_API_KEY, FROM, CONTACT_EMAIL);
+    }
+    throw new Error('EMAIL_TRANSPORT must be "log", or "resend" with a RESEND_API_KEY');
+}
 
 /** Sends for real, through Resend. */
 export function createResendSender(apiKey: string, from: string, to: string): SendEmail {

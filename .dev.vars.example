@@ -1,0 +1,10 @@
+# Copy this file to .dev.vars (ignored by git) to run the site on your computer.
+# The two Supabase values: `npx supabase status -o env` (API_URL and SECRET_KEY).
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_SECRET_KEY=
+
+# Cloudflare's public test key: every token is accepted.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Emails are written in the console, not sent.
+EMAIL_TRANSPORT=log

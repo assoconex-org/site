@@ -4,6 +4,7 @@ import {
     buildNotificationEmail,
     createLogSender,
     createResendSender,
+    createSendEmail,
     notifyWithRetry,
     type EmailMessage,
     type SendEmail,
@@ -147,4 +148,29 @@ describe("createLogSender", () => {
         expect(await createLogSender()(MESSAGE)).toEqual({ ok: true });
         expect(logged.mock.calls.flat().join(" ")).toContain("Sujet");
     });
+});
+
+describe("createSendEmail", () => {
+    it("writes in the console when EMAIL_TRANSPORT is \"log\"", async () => {
+        const logged = vi.spyOn(console, "info").mockImplementation(() => {});
+        await createSendEmail({ EMAIL_TRANSPORT: "log" })(MESSAGE);
+        expect(logged).toHaveBeenCalled();
+    });
+
+    it("sends to the board's address, from our sending domain, when it is \"resend\"", async () => {
+        const fetchFn = vi.fn<typeof fetch>(async () => Response.json({ id: "email-1" }));
+        vi.stubGlobal("fetch", fetchFn);
+        await createSendEmail({ EMAIL_TRANSPORT: "resend", RESEND_API_KEY: "re_test" })(MESSAGE);
+        expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body))).toMatchObject({
+            from: "Conex <site@notifications.assoconex.fr>",
+            to: "conex.event@gmail.com",
+        });
+    });
+
+    it.each([{}, { EMAIL_TRANSPORT: "pigeon" }, { EMAIL_TRANSPORT: "resend" }])(
+        "refuses the incomplete settings %j rather than losing emails silently",
+        (settings) => {
+            expect(() => createSendEmail(settings)).toThrow(/EMAIL_TRANSPORT/);
+        },
+    );
 });
