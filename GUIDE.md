@@ -158,6 +158,39 @@ La maquette (HTML et CSS validés par le bureau) reprise en composants Next.js, 
 
 **Les choix de cette étape** (détail et raisons dans `DECISIONS.md`) : la feuille de style de la maquette en un seul `globals.css` plutôt qu'en CSS Modules, des noms de classes en anglais, `<img>` plutôt que `next/image`, pas d'indexation, le formulaire visible mais désactivé, un menu mobile à bouton ☰/✕, les tailles en `rem`, 4 espaces, pas d'apparition au défilement.
 
+### Étape 3 · les règles du formulaire (28/12)
+
+Dans `src/lib/membership/`, à côté des listes de choix et de la règle d'âge. Les mêmes règles servent au navigateur (aider la personne) et au serveur (le vrai contrôle : on peut lui écrire sans passer par le formulaire).
+
+| Fichier | Ce qu'il contient | Ce que tu peux en retenir |
+|---|---|---|
+| `schema.ts` | `parseMembershipRequest(demande)` : renvoie la demande nettoyée, ou toutes les erreurs, champ par champ | Le schéma Zod vérifie chaque champ seul et retire ceux qu'il ne connaît pas (`state`…). Les règles entre champs sont dans une fonction à part, `checkRulesBetweenFields` : le `superRefine` de Zod est sauté dès qu'un champ manque, et la personne découvrirait ses erreurs en plusieurs fois. |
+| `schema.test.ts` | Les 76 tests de ces règles | Une demande valide minimale, et chaque test ne change que ce qu'il vérifie. |
+| `options.ts` (modifié) | `as const satisfies` sur chaque liste | TypeScript connaît les valeurs exactes (`"artist"` ou `"motivated"`), pas seulement « du texte ». |
+
+Dans `package.json`, `overrides` impose une version corrigée de `terser` (faille de sécurité), qu'un paquet d'OpenNext bloquait à une ancienne version. À retirer quand OpenNext se sera mis à jour.
+
+### Étape 4 · la base en local (28/12)
+
+Une copie de Supabase sur ton Mac, dans Docker, avec de fausses données. Trois bases ont la même structure : la locale (coder et tester), `conex-test` (les aperçus et la répétition avant la mise en ligne), `conex` (les vraies demandes).
+
+| Commande (Docker Desktop ouvert) | Ce qu'elle fait |
+|---|---|
+| `npx supabase start` / `npx supabase stop` | Allume / éteint la base locale. Studio, pour voir les tables : http://127.0.0.1:54323 |
+| `npx supabase db reset` | Efface la base locale et la recrée : migrations, puis fausses données |
+| `npm run test:db` | Lance les tests de la base |
+| `npm run db:types` | Régénère les types TypeScript, après chaque migration |
+
+| Fichier | Ce qu'il contient | Ce que tu peux en retenir |
+|---|---|---|
+| `supabase/config.jsonc` | Les réglages de la base locale | Seuls la base, l'API et le Studio sont allumés. `auto_expose_new_tables: false`, comme en ligne : une table est fermée tant qu'une migration n'ouvre pas de droits. |
+| `supabase/migrations/…_membership_requests.sql` | Les deux tables, leurs contraintes, les droits, et la fonction `submit_membership_request` | Les visiteurs n'ont aucun droit ; le serveur peut ajouter, lire et remplir `notified_at`, rien d'autre. La fonction enregistre la demande et le droit à l'image, ou rien. Une migration envoyée en ligne ne se modifie plus : on en ajoute une nouvelle. |
+| `supabase/tests/membership_requests_test.sql` | 60 tests en SQL (pgTAP), annulés à la fin | Une contrainte qui tombe sur `null` laisse passer : d'où les `coalesce` de la migration, et les tests « details without any… ». |
+| `supabase/seed.sql` | 3 fausses demandes : une artiste majeure, un mineur, une membre active | Seulement en local. Elles passent par la même fonction que le site. |
+| `src/lib/data/database.types.ts` | Les tables et la fonction, en types TypeScript | Fichier généré, à ne jamais modifier à la main. |
+
+La CI a un deuxième job, « Database tests » : elle crée une base vide, applique les migrations et lance les 60 tests.
+
 ## Petit lexique
 
 - **Composant** : un morceau de page réutilisable (la barre de navigation, une carte), écrit en TSX (du HTML dans du TypeScript).
