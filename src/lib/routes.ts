@@ -6,6 +6,8 @@ export const ROUTES = {
     home: "/",
     about: "/qui-sommes-nous",
     membership: "/adherer",
+    legal: "/mentions-legales",
+    privacy: "/donnees-personnelles",
 } as const;
 
 /** One entry of the mobile menu: the text shown and the page it opens. */

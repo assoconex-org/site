@@ -15,7 +15,8 @@
     "ship": "bash scripts/ship.sh",
     "test:db": "supabase test db",
     "db:types": "supabase gen types typescript > database.types.tmp && mv database.types.tmp src/lib/data/database.types.ts",
-    "test:int": "vitest --run --config vitest.int.config.mts"
+    "test:int": "vitest --run --config vitest.int.config.mts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
@@ -27,6 +28,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",

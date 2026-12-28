@@ -26,6 +26,7 @@
     --text-muted: #9a9a9a;     /* notes on black: 7:1 */
     --ink: #141414;          /* text on light grey */
     --ink-muted: #3a3a3a;    /* notes on light grey: 7.4:1 */
+    --error: #8a1010;        /* error messages on light grey: 5.8:1 */
     --rule-on-dark: rgba(255, 255, 255, .14);
     --rule-on-light: rgba(0, 0, 0, .16);
 
@@ -193,7 +194,7 @@ fieldset { border: none; }
 .steps .t-label { flex: none; min-width: 4.5rem; color: var(--text-muted); }
 
 /* Form */
-.form-card { position: relative; background: var(--grey); color: var(--ink); padding: var(--s5); }
+.form-card { position: relative; color-scheme: light; background: var(--grey); color: var(--ink); padding: var(--s5); }
 .form-card .form-lead { margin-top: var(--s1); color: var(--ink-muted); }
 .block-title { margin: var(--s5) 0 var(--s3); color: var(--ink); }
 .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
@@ -230,12 +231,15 @@ fieldset { border: none; }
 .privacy-note a { text-decoration: underline; }
 .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
 .submit-row .t-note { color: var(--ink-muted); }
-.thanks { display: none; }
-.form-card.sent form { display: none; }
-.form-card.sent .thanks { display: block; animation: appear .4s ease-out; }
+.turnstile:not(:empty) { margin-top: var(--s4); }
+/* Errors: red alone is not enough for everyone, so there is also a text and a thicker line */
+.field-error, .send-error { font-size: var(--t-note); font-weight: 500; line-height: 1.5; color: var(--error); }
+.group > .field-error { margin-top: var(--s1); }
+.send-error { margin-top: var(--s3); }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-bottom-color: var(--error); box-shadow: 0 1.5px 0 var(--error); }
+.thanks { animation: appear .4s ease-out; }
 .thanks .t-subtitle { margin: var(--s2) 0; }
 .thanks p + p { margin-top: var(--s3); }
-.thanks .t-note { color: var(--ink-muted); }
 
 /* ---------- Footer ---------- */
 .footer { padding-block: var(--s6) var(--s4); border-top: 1px solid rgba(255, 255, 255, .08); font-size: var(--t-note); color: var(--text-muted); }
@@ -276,6 +280,9 @@ fieldset { border: none; }
 /* ---------- Mobile menu (NavLinks.tsx) ---------- */
 /* Hidden from 600 px: the bar has room for its links there */
 .menu-toggle, .mobile-menu { display: none; }
+
+/* ---------- Read by screen readers, invisible on screen ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Skip link: invisible until it gets the keyboard focus ---------- */
 .skip-link { position: absolute; top: var(--s1); left: var(--s1); z-index: calc(var(--z-nav) + 1); padding: var(--s1) var(--s2); background: var(--white); color: var(--black); font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transform: translateY(-200%); }

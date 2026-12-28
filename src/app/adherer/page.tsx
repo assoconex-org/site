@@ -30,7 +30,7 @@ const STEPS = [
     "Nous te recontactons pour confirmer ton adhésion.",
 ] as const;
 
-/** The membership page: the two kinds of members, why and how to join, then the form (inactive in v0). */
+/** The membership page: the two kinds of members, why and how to join, then the form. */
 export default function MembershipPage() {
     return (
         <main id="main-content">

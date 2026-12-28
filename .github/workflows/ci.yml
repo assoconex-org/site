@@ -73,3 +73,37 @@ jobs:
 
       - name: Data layer against the real API (Vitest)
         run: npm run test:int
+
+  # The form, filled in by real browsers (computer and phone) on the site and its database.
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js 24 (npm cache keyed on package-lock.json)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install the exact dependencies of package-lock.json
+        run: npm ci
+
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Start Supabase and apply the migrations
+        run: npx supabase start --exclude studio,postgres-meta
+
+      # Local keys, made for tests: none of them opens anything online.
+      - name: Write .dev.vars with the keys of this local database
+        run: |
+          cp .dev.vars.example .dev.vars
+          key=$(npx supabase status -o json | jq -r .SECRET_KEY)
+          sed -i "s|^SUPABASE_SECRET_KEY=.*|SUPABASE_SECRET_KEY=$key|" .dev.vars
+
+      - name: Scenarios and accessibility (Playwright)
+        run: npm run test:e2e
